@@ -102,7 +102,7 @@ Object.assign(Game.prototype, {
       if (n === AIR) { a.air += v * .5; a.guard += v * .12; } else if (n === DRONE) a.air += v * .05; else if (n === GUARD) a.guard += v * .8; else if (n === TANK) tank = v * x[0]; }
     a.ram = tank / (A[0] + 1e-9); a.P = a.f ? a.u[SHIP] * Q(a.q[SHIP]) * 1.5 * m : (A[0] + D[0]) / 2; a.R = clamp(110 + 42 * Math.log(1 + a.P), 140, 450);
     let v = 90; for (let n = 0; n < NT; n++) if (RUN[n] && a.u[n] * Q(a.q[n]) * m * (T[n].atk[0] + T[n].def[0]) > .32 * a.P) v = Math.min(v, RUN[n] + 4 * (a.q[n] - 3)); a.road = v; return this.edge0(a); },
-  edge0(a) { a.e = (.35 + .65 * a.org) * (.4 + .6 * a.sup); if (this.camps && !a.f && this.ctl[a.i] === a.k) a.e *= 1 + this.camps[a.i]; return a; }, // how much of its strength it can use: tired or hungry troops fight badly
+  edge0(a) { a.e = (.35 + .65 * a.org) * (.4 + .6 * a.sup) * (a.k === this.me ? this.grade.might : 1); if (this.camps && !a.f && this.ctl[a.i] === a.k) a.e *= 1 + this.camps[a.i]; return a; }, // how much of its strength it can use: tired or hungry troops fight badly
   tot(k) { // a country's totals are always the sum of its armies
     const { u, q } = this.c[k]; SUM.fill(0); for (const a of this.host[k]) if (!a.gone) for (let n = 0; n < NT; n++) { const v = a.u[n]; if (v) { SUM[n] += v; SUM[n + NT] += v * a.q[n]; } } for (let n = 0; n < NT; n++) { u[n] = SUM[n]; if (u[n] > 1e-6) q[n] = SUM[n + NT] / u[n]; } },
   count(few) { // add up every country from its armies. few: countries at peace only every fourth tick, unless troops wear down on foreign land
@@ -242,7 +242,7 @@ Object.assign(Game.prototype, {
       if (a.goal >= 0 && !war[o + ctl[a.goal]]) { a.goal = -1; a.path = null; } else if (a.goal >= 0 && t - a.since > 60) { a.shun = a.goal; a.shunT = t + 90; a.goal = -1; a.path = null; } // done, or stuck: look elsewhere
       if (a.goal < 0 && a.org < .32 && !a.foes) a.path = null; // gets its breath back before the next attack
       else if (a.goal < 0 && !some(a.path) && t >= (a.wait || 0) && this.looks++ < 24 && !this.next(a)) { // only so many armies look for a new goal in one tick, the others wait for the next one
-         a.wait = t + 8; if (this.ferry && a.o.b != null && !a.ferried) { a.ferried = t; this.ferry(a, this.bridge ? this.bridge(k, a.o.b) : this.home0(a.o.b)); if (a.s >= 0) return; } } }
+         a.wait = t + 8; if (this.ferry && a.o.b != null && !a.ferried) { a.ferried = t; const b = a.o.b, why = this.ferry(a, this.bridge ? this.bridge(k, b) : this.home0(b)); if (a.s >= 0) return; if (why && k === this.me && !a.auto && !this.touch[o + b]) { a.o = { k: 'hold' }; this.say(`Your ${a.n} stays. ${why}`, 'bad', k, a.i); } } } }
     else if (a.o.k === 'go' && !a.redo && some(a.path) && a.path.length > 2 && (t + a.id) % 14 === 0) { const p = this.way(k, a.i, a.o.i); if (p) a.path = p; } // the front moves, so look for a better way now and then
     else if (a.o.k === 'join' && (t + a.id) % 6 === 0) { const b = this.army(a.o.id), p = b && !b.gone && b.s < 0 ? this.way(k, a.i, b.i) : null; if (p) a.path = p; else { a.o = { k: 'hold' }; a.path = null; } }
     if (!some(a.path)) { a.go = 0; a.dig = Math.min(1, a.dig + .03); if (!a.redo) this.reached(a); return; }
@@ -327,8 +327,8 @@ Object.assign(Game.prototype, {
 
   // ---- militia ----
   bands() { // every fifth tick: where an enemy stands in a country, people take up arms. They are few and badly armed, fight only at home, and go back to work when the enemy is gone
-    const { c, own, ctl, pop, war, me, t, map: { N, K } } = this, much = this.opt.mode === 'golden' ? 0 : this.rules.rise;
-    for (const a of c) { const k = a.i, l = this.host[k].filter(x => x.mil && !x.gone); if (!a.alive || a.fallen || !l.length && (!much || !a.enemies.length)) continue;
+    const { c, own, ctl, pop, war, me, t, map: { N, K } } = this, usual = this.opt.mode === 'golden' ? 0 : this.rules.rise;
+    for (const a of c) { const k = a.i, l = this.host[k].filter(x => x.mil && !x.gone), much = usual * (a.enemies.includes(me) ? this.grade.rise : 1); if (!a.alive || a.fallen || !l.length && (!much || !a.enemies.length)) continue;
       const foes = []; for (const e of a.enemies) for (const x of this.host[e]) if (!x.f && !x.gone && x.s < 0 && own[x.i] === k) foes.push(x); const held = a.enemies.length > 0 && a.lostPop > .01 * a.ownPop; // enemies in the country, or land they hold
       let home = null; for (const x of l) { if (!foes.length && !held) { x.calm += a.enemies.length ? 5 : 20; if (x.calm > 40) { x.gone = true; home = home ? 'Your militias go' : `The ${x.n} goes`; } continue; }
         x.calm = 0; if (x.hit || some(x.path) || !x.auto && k === me) continue; const z = this.zone(x.i); let b = -1, bv = 0; // the nearest piece of its own land that the enemy holds only weakly

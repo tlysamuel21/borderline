@@ -68,6 +68,11 @@
     <div data-p="them"></div><div data-p="city"></div><div data-p="post"></div>
     <div data-p="menu">
       <div class="acts"><button id="saveb">Save now</button><button id="quit">New game</button><button class="flip">Turn the screen around</button></div>
+      <div id="lvlb"><h3>Difficulty</h3><div id="lvl"></div></div>
+      <h3>Music</h3>
+      <div id="band"><label class="sw" for="muson"><input type="checkbox" id="muson"><span><b id="musn"></b><small id="musb"></small></span></label><button id="musx">Next piece</button></div>
+      <div class="sl" id="musv"><label for="musl">Volume</label><div class="rg"><input type="range" id="musl" min="0" max="100" step="1"><i></i></div></div>
+      <p class="note">Every country has its own music. Drums join in while you are at war, and land that you conquer brings its music along.</p>
       <h3>How to play</h3>
       <ul><li><b>Send soldiers.</b> Tap a soldier, then tap where it should go, or drag it there. Add and All choose more of them. You are asked before a war starts. An army is as fast as its slowest troops, so Tanks ahead sends a quick force in front.</li><li><b>Send enough.</b> The question before an attack says how it should end. Rested armies with good supply fight much better. Mountains, cities, big rivers and winter help the defender. Nuclear powers strike back when they lose too much.</li><li><b>Follow the war.</b> The flag at the left shows who is winning and what it cost, and lets you offer peace. Wide stripes are land that is changing hands.</li><li><b>Hold what you take.</b> During a war the people take up arms too. These militias wear scarves, are weak alone, and take back land you left empty. After it, armies that keep order, and occupation money, calm the land until it is yours. Too much at once hurts stability, and below 34, regions rise up. Or make a beaten country your puppet state: it fights beside you and pays you.</li><li><b>Use your money.</b> Buy troops under Army, better ones under Research, and more income and defense under Cities. High taxes slow growth, and debt costs 5% a year.</li><li><b>Cross the sea.</b> You need ports and warships to land troops overseas. Fleets also blockade enemy ports. Whoever holds both shores of a strait can close it to enemies.</li><li><b>Compare countries.</b> The button at the top left colors the map by friendship, money, strength and more, and ranks all countries.</li><li><b>Take your time.</b> You can give orders while the game is paused. Automatic lets an army fight by itself, and under Army generals can lead all of them.</li></ul>
       <p class="note keys">With a mouse and keyboard: click to choose and to send, hold Shift to add, press A for all, H to hold, Escape to let go, Space to pause, V for the map view you had before and R for its ranking.</p>
@@ -78,14 +83,14 @@
 
 <main id="intro">
   <section id="setup">
-    <header><h1>Borderline</h1><button class="flip">Turn the screen</button></header>
+    <header><h1>Borderline</h1><button id="tune"></button><button class="flip">Turn screen</button></header>
     <div class="seg" id="tabs"><button data-s="mode">Mode</button><button data-s="who">Country</button><button data-s="rules">Rules</button></div>
     <div class="scrolls"><div id="modes"></div><div id="pickl" hidden><div id="regs"></div><div id="quick"></div></div><div id="rset" hidden></div></div>
   </section>
   <section id="chosen"><div id="cont"></div><div id="pickd"></div><button id="go" disabled>Loading the world map…</button></section>
 </main>
-<div id="end" hidden role="dialog" aria-labelledby="endt"><div><header><i id="endf"></i><span><h1 id="endt"></h1><p id="endp"></p></span></header><div id="endn"></div><div class="acts"><button id="keep">Keep playing</button><button id="again" class="main">Play again</button><button id="other">Another country</button></div></div></div>
+<div id="end" hidden role="dialog" aria-labelledby="endt"><div><header><i id="endf"></i><span><h1 id="endt"></h1><p id="endp"></p></span></header><div id="endn"></div><div class="acts"><button id="keep">Keep playing</button><button id="again" class="main">Play again</button><button id="easier" class="main" hidden></button><button id="other">Another country</button></div></div></div>
 </div>
-<script src="sim.js"></script><script src="geo.js"></script><script src="war.js"></script><script src="sea.js"></script><script src="gen.js"></script><script src="map.js"></script><script src="pins.js"></script><script src="ui.js"></script><script src="cmd.js"></script><script src="views.js"></script><script src="phone.js"></script>
+<script src="sim.js"></script><script src="geo.js"></script><script src="war.js"></script><script src="sea.js"></script><script src="gen.js"></script><script src="map.js"></script><script src="pins.js"></script><script src="tunes.js"></script><script src="music.js"></script><script src="ui.js"></script><script src="cmd.js"></script><script src="views.js"></script><script src="phone.js"></script>
 </body>
 </html>

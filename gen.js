@@ -42,7 +42,7 @@ const wipe = D => { for (const i of D.had) D.F[i] = D.M[i] = 0; D.had.length = 0
 
 // ---------- one country at war ----------
 function lead(g, D, c) {
-  const k = c.i, { K } = g.map, { ctl, own, pop, war, ally } = g, human = k === g.me, Z = g.skill?.[k] || (human ? OURS : g.opt.level > 1.3 ? HARD : g.opt.level < .8 ? EASY : BASE); let order = human ? c.stance : 'push';
+  const k = c.i, { K } = g.map, { ctl, own, pop, war, ally } = g, human = k === g.me, Z = g.skill?.[k] || (human ? OURS : [EASY, BASE, HARD][g.grade.wit]); let order = human ? c.stance : 'push';
   const I = g.isles(), all = g.host[k].filter(a => !a.f && !a.gone && !a.mil && a.s < 0 && !a.trip); let L = all.filter(a => a.auto && a.o.k !== 'flee' && a.o.k !== 'join'); D.fronts[k] = cut(g, D, k); if (!L.length) return;
   if (human && order === 'guard' && L.length > 2) L = police(g, D, c, L, Math.round(L.length / 4)); // a quarter of the army keeps order
   const planned = c.plan ? c.plan.b : -1, foes = planned >= 0 && !c.enemies.includes(planned) ? [...c.enemies, planned] : c.enemies, pals = []; for (let b = 0; b < K; b++) if (b !== k && ally[k * K + b] && g.c[b].alive && g.c[b].enemies.some(e => war[k * K + e])) pals.push(b);
@@ -164,7 +164,7 @@ function obey(g, D) { // ways take time to find, so a tick has room for about a 
 
 Object.assign(Game.prototype, {
   command() { // called every tick, before the armies move
-    const D = desk(this), { c, t } = this, slow = this.opt.level < .8 ? 2 : 1; if (t - D.t >= TURN || t < D.t || this.rescan && t !== D.t) survey(this, D); if (t % 240 === 0) D.homes.clear(); let wars = 0; for (const a of c) if (a.alive && a.enemies.length) wars++; this.busyK = wars;
+    const D = desk(this), { c, t } = this, slow = this.grade.wit ? 1 : 2; if (t - D.t >= TURN || t < D.t || this.rescan && t !== D.t) survey(this, D); if (t % 240 === 0) D.homes.clear(); let wars = 0; for (const a of c) if (a.alive && a.enemies.length) wars++; this.busyK = wars;
     let n = 0; const turn = clamp(Math.ceil(wars / 3), TURN, 2 * TURN) * slow; for (const a of c) if (a.alive && !a.fallen) { if (a.enemies.length || a.plan) { if ((t + n++) % (a.i === this.me ? TURN : turn) === 0) lead(this, D, a); } // countries at war take turns, so no tick gets them all
       else if ((t + 7 * a.i) % (D.alarm[a.i] > t ? 15 : a.i === this.me && a.occPop + a.loose > .05 ? 20 : this.host[a.i].length < 4 ? 120 : 60) === 0) { const l = this.host[a.i].filter(x => x.auto && !x.mil && able(x) && x.o.k !== 'join'); if (l.length) posts(this, D, a, l); } }
     obey(this, D); },
