@@ -1,5 +1,6 @@
-// Music for Borderline. There are no recordings: strings, flutes, bells and drums are worked out here from numbers when they are first needed,
-// so it plays without a connection and in every version of the game. tunes.js holds the pieces and says which country hears which.
+// Music for Borderline: every country's national anthem and its folk music. The anthems are recordings, fetched when their turn comes. For the folk music there are
+// no recordings: strings, flutes, bells and drums are worked out here from numbers when they are first needed, so it plays without a connection and stands in for an
+// anthem that cannot be loaded. tunes.js holds the pieces and the anthems and says which country hears which.
 {
 'use strict';
 const TAU = Math.PI * 2, RATE = 32000, LOOK = 1.5, YEARS = 1200, hz = p => 440 * 2 ** ((p - 69) / 12), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -161,7 +162,7 @@ class Band { // plays one piece bar by bar, for as long as it is asked to
     // drums
     for (const [set, need] of [[P.d, 0], [this.war ? P.w || { bdrum: 'X...x...' } : null, 0]]) for (const k in set || {}) { const [pat, e = 0, vol = 1] = [].concat(set[k]), bars = pat.split('|'), s = bars[B.i % bars.length], D = DRUM[k]; if (E < e) continue; for (let i = 0; i < s.length; i++) { const v = LOUD[s[i]]; if (v) this.drum(k, at(i * m / s.length), v * vol * (.88 + rnd() * .2) * (.72 + .28 * Math.min(1, E))); } }
     if (B.end) for (const k in P.d || {}) if (['taiko', 'bdrum', 'dum', 'davul', 'djb'].includes(k)) this.drum(k, T + L, .5);
-    this.T = T + L; if (B.end) { this.T += Math.max(2.5, u * m); this.turn++; if (this.turn > 1) this.done = true; else this.plan(); }
+    this.T = T + L; if (B.end) { this.T += Math.max(2.5, u * m); this.turn++; if (this.turn > 1 || P.once) this.done = true; else this.plan(); }
   }
   drum(k, t, v) { const [vol, pan, D] = DRUM[k], c = lane(this.st, 'D' + k, { wet: .16 }, vol * 1.05, pan), make = () => beat(D); if (c.want) return c.want('D' + k, make, t); const s = c.ctx.createBufferSource(), g = c.ctx.createGain(); s.buffer = sound(c.ctx, 'D' + k, make); s.playbackRate.value = .985 + rnd() * .03; g.gain.value = v; s.connect(g).connect(c.in); s.start(Math.max(t, c.ctx.currentTime)); }
   step(p, n) { const S = this.P.scale, i = S.indexOf(near(S, p)); return S[clamp(i + n, 0, S.length - 1)]; }
@@ -175,7 +176,7 @@ class Band { // plays one piece bar by bar, for as long as it is asked to
 for (const k in INST) INST[k].id = k;
 
 // ---------- what the game uses ----------
-const KEY = 'borderline-music', set = { on: true, vol: .8, always: false }; try { Object.assign(set, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+const KEY = 'borderline-music', set = { on: true, vol: .8, always: false, kind: 'both' }; try { Object.assign(set, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 let ctx = null, out = null, band = null, st = null, piece = null, who = null, war = false, timer = 0, touched = false, order = [], round = 0, tell = () => {}; // st without a band: the sounds of a piece are being made
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch {} }, loud = () => set.on ? set.vol ** 1.6 : 0;
 function chain(c) { // everything runs through a low cut, a gentle compressor and a soft ceiling, so that nothing ever crackles
@@ -183,11 +184,23 @@ function chain(c) { // everything runs through a low cut, a gentle compressor an
   h.type = 'highpass'; h.frequency.value = 34; k.threshold.value = -16; k.ratio.value = 3.2; k.attack.value = .004; k.release.value = .22; k.knee.value = 14; half.gain.value = .5; top.curve = curve; g.connect(h).connect(k).connect(half).connect(top).connect(end).connect(c.destination); g.end = end; return g; }
 const kind = () => { try { if (navigator.audioSession) navigator.audioSession.type = set.always ? 'playback' : 'ambient'; } catch {} }; // ambient: an iPhone in silent mode mutes the game, and music from other apps goes on
 function open() { if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; kind(); z = Math.random() * 2 ** 32 | 0; try { ctx = new A({ latencyHint: 'playback' }); } catch { return; } out = chain(ctx); out.end.gain.value = loud(); }
-function hush(s, sec = .6) { if (!s) return; const t = ctx.currentTime; for (const g of [s.dry, s.wet]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec); } setTimeout(() => { s.dry.disconnect(); s.wet.disconnect(); }, sec * 1000 + 2600); }
-function begin(P) { if (!P) return; const wait = st ? .3 : .08; hush(st); const mine = st = stage(ctx, out), jobs = needs(P, { war }); band = null; piece = P; tell();
+function hush(s, sec = .6) { if (!s) return; const t = ctx.currentTime; try { s.tape?.stop(t + sec + .05); } catch {} for (const g of [s.dry, s.wet]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec); } setTimeout(() => { s.dry.disconnect(); s.wet.disconnect(); }, sec * 1000 + 2600); }
+const FROM = window.ANTHEMS || 'anthems/', packed = new Map(), gone = new Map(); // the last recordings, still packed, and those that could not be loaded, with the time
+let tapes = 0; // recordings that sound at this moment
+function load(f) { // a recording, ready to play. Only one is unpacked at a time, that takes up to 20 MB
+  const old = packed.get(f), c = ctx; return (old ? Promise.resolve(old) : fetch(FROM + f + '.mp3').then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.arrayBuffer(); })).then(d => { packed.delete(f); packed.set(f, d); if (packed.size > 4) packed.delete(packed.keys().next().value); return new Promise((ok, no) => c.decodeAudioData(d.slice(0), ok, no)); }); }
+function sing(P, wait) { // an anthem. It goes past the compressor, straight to the volume, because it is a finished recording
+  const mine = st = { ctx, dry: ctx.createGain(), wet: ctx.createGain(), ch: {} }, c = ctx, fail = () => { if (st !== mine) return; gone.set(P.file, performance.now()); st = band = piece = null; tell(); tick(); }, late = setTimeout(fail, 7000); mine.dry.connect(out.end); band = null; piece = P; tell();
+  load(P.file).then(b => { clearTimeout(late); if (st !== mine) return; gone.delete(P.file); const s = mine.tape = c.createBufferSource(), at = c.currentTime + wait; s.buffer = b; s.connect(mine.dry); s.start(at); tapes++; s.onended = () => { tapes--; }; band = { done: true, tape: true, T: at + b.duration + 1.8 }; }, e => { clearTimeout(late); fail(e); }); }
+function begin(P) { if (!P) return; const wait = st ? .3 : .08; hush(st); if (P.file) return sing(P, wait); const mine = st = stage(ctx, out), jobs = needs(P, { war }); band = null; piece = P; tell();
   const work = () => { if (st !== mine) return; const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 6) { const j = jobs.shift(); sound(ctx, j.k, j.make); } if (!band && !(jobs[0]?.t < 5)) { band = new Band(mine, P, { war, at: ctx.currentTime + wait }); band.next(); } if (jobs.length) setTimeout(work, 9); }; work(); }
-function pull() { // the country's own pieces in turn, and after each round of them a guest: from land that was won, else from the neighbourhood
-  if (again) { const P = again; again = null; return P; } const { PIECES, HEAR, NEAR, ALL } = window.Tunes; if (!order.length) { if (who === '*') order = ALL.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]); else { const own = HEAR(who), won = [...new Set(Music.guests().map(k => HEAR(k)[0]))].filter(k => !own.includes(k)), l = won.length ? won : NEAR(who); order = [...own]; if (l.length) order.push(l[round++ % l.length]); } } return PIECES[order.shift()]; }
+const songs = l => l.map(k => window.Tunes.SONG(k)).filter(s => s && !(performance.now() - gone.get(s.file) < 60000)); // the anthems of these countries that can be had. One that failed is tried again after a minute
+function pull() { // the anthem of the country, a piece of its own, the anthem again, a guest: from land that was won, else from the neighbourhood. Later the anthem comes back less often
+  if (again) { const P = again; again = null; return P; } const { PIECES, HEAR, NEAR, ALL, SONGS } = window.Tunes, { kind } = set, mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  if (!order.length) { const folk = k => PIECES[k]; if (who === '*') order = mix([...kind === 'folk' ? [] : songs(Object.keys(SONGS)), ...kind === 'anthem' ? [] : ALL.map(folk)]); else {
+    const own = HEAR(who).map(folk), song = songs([who]), land = Music.guests().filter(k => k !== who), n = round++, won = mix([...kind === 'folk' ? [] : songs(land), ...kind === 'anthem' ? [] : [...new Set(land.map(k => HEAR(k)[0]))].filter(k => !HEAR(who).includes(k)).map(folk)]), near = kind === 'anthem' ? [] : NEAR(who).map(folk), l = won.length ? won : near, guest = l.length ? [won.length ? l[0] : l[n % l.length]] : [];
+    order = kind === 'folk' || !song.length ? kind === 'anthem' && song.length + won.length ? [...song, ...guest] : [...own, ...guest] : kind === 'anthem' ? [...song, ...guest] : own.length > 1 ? [...song, own[n % own.length], ...n < 2 ? song : [], ...guest] : [...song, ...own, ...n < 2 ? song : [], ...guest]; } }
+  return order.shift(); }
 const clock = { t: -1, since: 0, seen: 0, dead: false }; let again = null;
 function pulse() { // after a game was away, an iPhone sometimes leaves it without sound: it says that it runs, but its clock stands (WebKit bugs 276687, 281566)
   const now = performance.now(), t = ctx ? ctx.currentTime : -1; if (t !== clock.t || now - clock.seen > 1000 || !touched || !set.on || !who || document.hidden) { clock.t = t; clock.since = now; clock.dead = false; } else if (now - clock.since > 1500) clock.dead = true; clock.seen = now; }
@@ -206,7 +219,8 @@ const Music = {
   get on() { return set.on; }, set on(v) { set.on = !!v; keep(); if (!v) { if (ctx) { out.end.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => { if (!set.on) ctx.suspend(); }, 700); } quiet(.5); order = []; } else { if (ctx) out.end.gain.setTargetAtTime(loud(), ctx.currentTime, .1); wake(); } tell(); },
   get always() { return !!set.always; }, set always(v) { set.always = !!v; keep(); kind(); if (ctx) renew(); tell(); }, get silent() { return !!navigator.audioSession; }, // may the music play although the iPhone is in silent mode
   get volume() { return set.vol; }, set volume(v) { set.vol = clamp(v, 0, 1); keep(); if (ctx) out.end.gain.setTargetAtTime(loud(), ctx.currentTime, .05); },
-  get now() { return set.on && who ? piece || (who === '*' ? { n: 'Music of the world', by: 'from all continents' } : window.Tunes.PIECES[window.Tunes.HEAR(who)[0]]) : null; }, get state() { return ctx ? ctx.state : 'none'; }, get atWar() { return !!band?.war; }, changed(f) { tell = f; }, skip() { quiet(.5); wake(); tell(); },
+  get now() { return set.on && who ? piece || (who === '*' ? { n: 'Music of the world', by: 'from all continents' } : set.kind !== 'folk' && window.Tunes.SONG(who) || window.Tunes.PIECES[window.Tunes.HEAR(who)[0]]) : null; }, get state() { return ctx ? ctx.state : 'none'; }, get atWar() { return !!band?.war; }, get playing() { return !!band; }, get voices() { return tapes; }, get kind() { return set.kind; }, set kind(v) { if (!['both', 'anthem', 'folk'].includes(v) || v === set.kind) return; set.kind = v; keep(); order = []; again = null; round = 0; quiet(.5); wake(); tell(); }, // what is played: anthem and folk music, or only one of them
+  changed(f) { tell = f; }, skip() { quiet(.5); wake(); tell(); }, salute() { if (!who || who === '*' || set.kind === 'folk') return; order = []; again = null; round = 0; quiet(1); wake(); tell(); }, // you won: your anthem from the beginning
   async render(id, sec = 20, o = {}) { const P = typeof id === 'string' ? window.Tunes.PIECES[id] : id, c = new OfflineAudioContext(2, sec * 44100, 44100), g = chain(c), s = stage(c, g), b = new Band(s, P, { at: .05, ...o }); for (let i = 0; i < YEARS && !b.done && b.T < sec; i++) b.next(); return c.startRendering(); }, // for tests: the piece as numbers
   INST, DRUM, learn, read, needs, sound, Band, stage, chain, tone, hit, lane
 };

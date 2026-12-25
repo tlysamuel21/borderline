@@ -1,0 +1,379 @@
+National anthems in Borderline
+
+The recordings are by the United States Navy Band, except those in the list at the end. The band's recordings are works of the United States
+government made as part of its official duties and therefore in the public domain. They were taken from Wikimedia Commons, most of them through
+https://github.com/open-assets-hub/national-anthems , and from the Internet Archive, https://archive.org/details/us-navy-band-national-anthems-public-domain .
+For the game all recordings were made mono, equally loud and smaller, and the longest ones end earlier.
+
+AFG.mp3  Milli Surud (National Anthem of Afghanistan, 2006 to 2021)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Afghanistan,_performed_by_the_United_States_Navy_Band.wav
+AGO.mp3  Angola Avante (Onwards Angola)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Angola.mp3
+ALB.mp3  Himni i Flamurit (Hymn to the Flag)
+    https://commons.wikimedia.org/wiki/File:Hymni_i_Flamurit_instrumental.ogg
+ARE.mp3  Ishy Bilady (Long Live My Country)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/United%20Arab%20Emirates.mp3
+ARG.mp3  Himno Nacional Argentino (Argentine National Anthem)
+    https://commons.wikimedia.org/wiki/File:Himno_Nacional_Argentino_instrumental.ogg
+ARM.mp3  Mer Hayrenik (Our Fatherland)
+    https://commons.wikimedia.org/wiki/File:Mer_Hayrenik_instrumental.ogg
+AUS.mp3  Advance Australia Fair
+    https://commons.wikimedia.org/wiki/File:U.S._Navy_Band,_Advance_Australia_Fair_(instrumental).ogg
+AUT.mp3  Land der Berge, Land am Strome (Land of Mountains, Land by the River)
+    https://commons.wikimedia.org/wiki/File:Land_der_Berge_Land_am_Strome_instrumental.ogg
+AZE.mp3  Azərbaycan marşı (March of Azerbaijan)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_the_Republic_of_Azerbaijan_instrumental.ogg
+BEL.mp3  La Brabançonne (The Brabantian)
+    https://commons.wikimedia.org/wiki/File:La_Brabançonne.oga
+BEN.mp3  L'Aube nouvelle (The Dawn of a New Day)
+    https://commons.wikimedia.org/wiki/File:L'Aube_Nouvelle.ogg
+BFA.mp3  Une Seule Nuit (One Single Night)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Burkina_Faso.oga
+BGD.mp3  Amar Sonar Bangla (My Golden Bengal)
+    https://commons.wikimedia.org/wiki/File:Amar_Sonar_Bangla_instrumental_by_US_Navy_Band.oga
+BGR.mp3  Mila Rodino (Dear Motherland)
+    https://commons.wikimedia.org/wiki/File:Mila_Rodino_instrumental.ogg
+BHR.mp3  Bahrainona (Our Bahrain)
+    https://commons.wikimedia.org/wiki/File:Bahraini_Anthem.ogg
+BHS.mp3  March On, Bahamaland
+    https://commons.wikimedia.org/wiki/File:March_On_Bahamaland_instrumental.ogg
+BIH.mp3  National Anthem of Bosnia and Herzegovina
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Bosnia-Herzegovina.mp3
+BLR.mp3  My, Belarusy (We, Belarusians)
+    https://commons.wikimedia.org/wiki/File:My_Belarusy.ogg
+BLZ.mp3  Land of the Free
+    https://commons.wikimedia.org/wiki/File:Land_of_the_Free_instrumental.ogg
+BOL.mp3  Himno Nacional de Bolivia (National Anthem of Bolivia)
+    https://commons.wikimedia.org/wiki/File:Himno_Nacional_de_Bolivia_instrumental.ogg
+BRA.mp3  Hino Nacional Brasileiro (Brazilian National Anthem)
+    https://commons.wikimedia.org/wiki/File:Hino_Nacional_Brasileiro_instrumental.ogg
+BRN.mp3  Allah Peliharakan Sultan (God Bless the Sultan)
+    https://commons.wikimedia.org/wiki/File:Brunei_anthem.ogg
+BWA.mp3  Fatshe leno la rona (This Land of Ours)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_Fatshe_leno_la_rona.ogg
+CAF.mp3  La Renaissance (The Rebirth)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Central%20African%20Republic.mp3
+CAN.mp3  O Canada
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_O_Canada.ogg
+CHE.mp3  Schweizerpsalm (Swiss Psalm)
+    https://commons.wikimedia.org/wiki/File:Swiss_Psalm.ogg
+CHL.mp3  Himno Nacional de Chile (National Anthem of Chile)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_National_Anthem_of_Chile.ogg
+CHN.mp3  March of the Volunteers
+    https://commons.wikimedia.org/wiki/File:March_of_the_Volunteers_instrumental.ogg
+CIV.mp3  L'Abidjanaise (Song of Abidjan)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Cote%20d%27Ivoire%20%28Ivory%20Coast%29.mp3
+CMR.mp3  O Cameroon, Cradle of Our Forefathers
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Cameroon.mp3
+COD.mp3  Debout Congolais (Arise, Congolese)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Congo.mp3
+COG.mp3  La Congolaise (The Congolese)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_the_Republic_of_the_Congo.oga
+COL.mp3  ¡Oh, gloria inmarcesible! (Oh, Unfading Glory!)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_¡Oh,_gloria_inmarcesible!.ogg
+COM.mp3  Udzima wa ya Masiwa (The Union of the Great Islands)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_the_Comoros,_performed_by_the_U.S._Navy_Band.oga
+CPV.mp3  Cântico da Liberdade (Song of Freedom)
+    https://commons.wikimedia.org/wiki/File:Cântico_da_Liberdade_(instrumental).ogg
+CRI.mp3  Himno Nacional de Costa Rica (National Anthem of Costa Rica)
+    https://commons.wikimedia.org/wiki/File:Costa_Rica_National_Anthem.ogg
+CUB.mp3  La Bayamesa (The Bayamo Song)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_La_Bayamesa.ogg
+CZE.mp3  Kde domov můj (Where My Home Is)
+    https://commons.wikimedia.org/wiki/File:Kde_domov_můj.ogg
+DEU.mp3  Deutschlandlied (Song of Germany)
+    https://commons.wikimedia.org/wiki/File:German_national_anthem_performed_by_the_US_Navy_Band.ogg
+DJI.mp3  Djibouti (National Anthem of Djibouti)
+    https://commons.wikimedia.org/wiki/File:The_Djiboutian_anthem.ogg
+DNK.mp3  Der er et yndigt land (There Is a Lovely Country)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_Der_er_et_yndigt_land.ogg
+DOM.mp3  Quisqueyanos valientes (Valiant Sons of Quisqueya)
+    https://commons.wikimedia.org/wiki/File:Dominican_Republic_National_Anthem.ogg
+DZA.mp3  Qassaman (We Pledge)
+    https://commons.wikimedia.org/wiki/File:Algerian_national_anthem,_performed_by_the_United_States_Navy_Band.flac
+ECU.mp3  Salve, Oh Patria (We Salute You, Our Homeland)
+    https://commons.wikimedia.org/wiki/File:Anthem_of_Ecuador.ogg
+EGY.mp3  Bilady, Bilady, Bilady (My Country, My Country, My Country)
+    https://commons.wikimedia.org/wiki/File:Bilady,_Bilady,_Bilady.ogg
+ERI.mp3  Ertra, Ertra, Ertra (Eritrea, Eritrea, Eritrea)
+    https://commons.wikimedia.org/wiki/File:Eritrean_national_anthem,_performed_by_the_U.S._Navy_Band.wav
+ESP.mp3  Marcha Real (Royal March)
+    https://commons.wikimedia.org/wiki/File:Marcha_Real-Royal_March_by_US_Navy_Band.ogg
+EST.mp3  Mu isamaa, mu õnn ja rõõm (My Fatherland, My Happiness and Joy)
+    https://commons.wikimedia.org/wiki/File:US_Navy_band_-_National_anthem_of_Estonia.ogg
+ETH.mp3  Wodefit Gesgeshi, Widd Innat Ityop'p'ya (March Forward, Dear Mother Ethiopia)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Ethiopia.mp3
+EU.mp3  Ode to Joy, the Anthem of Europe
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/European%20Union%20%28Long%29.mp3
+FIN.mp3  Maamme (Our Land)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Finland.mp3
+FJI.mp3  God Bless Fiji
+    https://commons.wikimedia.org/wiki/File:Fiji_National_Anthem.ogg
+FRA.mp3  La Marseillaise
+    https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg
+GAB.mp3  La Concorde (Concord)
+    https://commons.wikimedia.org/wiki/File:La_Concorde.ogg
+GBR.mp3  God Save the King
+    https://commons.wikimedia.org/wiki/File:U.S._Navy_Band_-_God_Save_the_King.oga
+GEO.mp3  Tavisupleba (Freedom)
+    https://commons.wikimedia.org/wiki/File:Georgian_national_anthem.oga
+GHA.mp3  God Bless Our Homeland Ghana
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Ghana.ogg
+GIN.mp3  Liberté (Freedom)
+    https://commons.wikimedia.org/wiki/File:Liberté.oga
+GMB.mp3  For The Gambia Our Homeland
+    https://commons.wikimedia.org/wiki/File:For_The_Gambia_Our_Homeland_(instrumental).ogg
+GNB.mp3  Esta é a Nossa Pátria Bem Amada (This Is Our Beloved Homeland)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Guinea-Bissau.mp3
+GNQ.mp3  Caminemos pisando las sendas (Let Us Walk the Paths)
+    https://commons.wikimedia.org/wiki/File:Equatorial_Guinea's_national_anthem,_performed_by_the_United_States_Navy_Band.oga
+GRC.mp3  Hymn to Liberty
+    https://commons.wikimedia.org/wiki/File:Hymn_to_liberty_instrumental.oga
+GTM.mp3  Himno Nacional de Guatemala (National Anthem of Guatemala)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Guatemala.mp3
+GUY.mp3  Dear Land of Guyana, of Rivers and Plains
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Guyana.ogg
+HND.mp3  Himno Nacional de Honduras (National Anthem of Honduras)
+    https://commons.wikimedia.org/wiki/File:Honduras_National_Anthem.ogg
+HRV.mp3  Lijepa naša domovino (Our Beautiful Homeland)
+    https://commons.wikimedia.org/wiki/File:Lijepa_nasa_domovino_instrumental_cijeli.ogg
+HTI.mp3  La Dessalinienne (The Dessalines Song)
+    https://commons.wikimedia.org/wiki/File:Haiti_National_Anthem.ogg
+HUN.mp3  Himnusz (Hymn)
+    https://commons.wikimedia.org/wiki/File:Hu-magyarhimnusz.ogg
+IDN.mp3  Indonesia Raya (Great Indonesia)
+    https://commons.wikimedia.org/wiki/File:Indonesia_Raya_instrumental.ogg
+IND.mp3  Jana Gana Mana (Ruler of the Minds of All People)
+    https://commons.wikimedia.org/wiki/File:Jana_Gana_Mana_instrumental.ogg
+IRL.mp3  Amhrán na bhFiann (The Soldier's Song)
+    https://commons.wikimedia.org/wiki/File:Irish_national_anthem,_performed_by_the_United_States_Navy_Band.wav
+IRQ.mp3  Mawtini (My Homeland)
+    https://commons.wikimedia.org/wiki/File:Iraqi_national_anthem,_performed_by_the_U.S._Navy_Band.wav
+ISL.mp3  Lofsöngur (Hymn)
+    https://commons.wikimedia.org/wiki/File:Lofsöngur.ogg
+ISR.mp3  Hatikvah (The Hope)
+    https://commons.wikimedia.org/wiki/File:Hatikvah_instrumental.ogg
+ITA.mp3  Il Canto degli Italiani (The Song of the Italians)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Italy_-_U.S._Navy_Band_(long_version).ogg
+JAM.mp3  Jamaica, Land We Love
+    https://commons.wikimedia.org/wiki/File:"Jamaica,_Land_We_Love",_performed_by_the_United_States_Navy_Band.oga
+JOR.mp3  As-Salam al-Malaki al-Urduni (The Royal Anthem of Jordan)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Jordan_instrumental.ogg
+JPN.mp3  Kimigayo (His Majesty's Reign)
+    https://commons.wikimedia.org/wiki/File:Kimi_ga_Yo_instrumental.ogg
+KAZ.mp3  Meniñ Qazaqstanym (My Kazakhstan)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Kazakhstan,_performed_by_the_United_States_Navy_Band.wav
+KEN.mp3  Ee Mungu Nguvu Yetu (O God of All Creation)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Kenya,_performed_by_the_United_States_Navy_Band.flac
+KGZ.mp3  State Anthem of the Kyrgyz Republic
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Kyrgyzstan.ogg
+KHM.mp3  Nokor Reach (Majestic Kingdom)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Cambodia.mp3
+KIR.mp3  Teirake Kaini Kiribati (Stand Up, Kiribati)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Removed/Kiribati%20%282019%29.mp3
+KOR.mp3  Aegukga (Patriotic Song)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_South_Korea,_performed_by_the_United_States_Navy_Band.wav
+KOS.mp3  Evropa (Europe)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_the_Republic_of_Kosovo.ogg
+KWT.mp3  An-Nashid al-Watani (National Anthem of Kuwait)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Kuwait_(instrumental).ogg
+LAO.mp3  Pheng Xat Lao (Hymn of the Lao People)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Laos.ogg
+LBN.mp3  Kulluna lil-Watan (All of Us, for Our Country)
+    https://commons.wikimedia.org/wiki/File:Lebanese_national_anthem.ogg
+LBR.mp3  All Hail, Liberia, Hail!
+    https://commons.wikimedia.org/wiki/File:Liberia_National_Anthem.ogg
+LBY.mp3  Libya, Libya, Libya
+    https://commons.wikimedia.org/wiki/File:Libya,_Libya,_Libya_instrumental.ogg
+LKA.mp3  Sri Lanka Matha (Mother Sri Lanka)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Sri%20Lanka.mp3
+LSO.mp3  Lesōthō Fatše La Bo Ntat'a Rōna (Lesotho, Land of Our Fathers)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Lesotho,_performed_by_the_U.S._Navy_Band.flac
+LTU.mp3  Tautiška giesmė (National Song)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Lithuania.mp3
+LUX.mp3  Ons Heemecht (Our Homeland)
+    https://commons.wikimedia.org/wiki/File:Luxembourg_National_Anthem.ogg
+LVA.mp3  Dievs, svētī Latviju! (God, Bless Latvia!)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Latvia.mp3
+MAR.mp3  Hymne chérifien (Cherifian Anthem)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Morocco.ogg
+MDA.mp3  Limba noastră (Our Language)
+    https://commons.wikimedia.org/wiki/File:Imnul_Republicii_Moldova_US_NAVY.ogg
+MDG.mp3  Ry Tanindrazanay malala ô! (Oh, Our Beloved Fatherland)
+    https://commons.wikimedia.org/wiki/File:Ry_Tanindrazanay_malala_ô!_(instrumental).ogg
+MDV.mp3  Qaumee Salaam (National Salute)
+    https://commons.wikimedia.org/wiki/File:Gaumii_salaam.ogg
+MEX.mp3  Himno Nacional Mexicano (Mexican National Anthem)
+    https://commons.wikimedia.org/wiki/File:Himno_Nacional_Mexicano_instrumental.ogg
+MHL.mp3  Forever Marshall Islands
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Marshall_Islands.wav
+MKD.mp3  Denes nad Makedonija (Today over Macedonia)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Macedonia.mp3
+MLI.mp3  Le Mali (Mali)
+    https://commons.wikimedia.org/wiki/File:Malian_national_anthem,_performed_by_the_United_States_Navy_Band.wav
+MLT.mp3  L-Innu Malti (The Maltese Hymn)
+    https://commons.wikimedia.org/wiki/File:Malta_National_Anthem.ogg
+MMR.mp3  Kaba Ma Kyei (Till the End of the World)
+    https://commons.wikimedia.org/wiki/File:U.S._Navy_Band_-_Kaba_Ma_Kyei.oga
+MNE.mp3  Oj, svijetla majska zoro (Oh, Bright Dawn of May)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Montenegro.ogg
+MNG.mp3  Mongol ulsyn töriin duulal (National Anthem of Mongolia)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Removed/Mongolia%20%282019%29.mp3
+MOZ.mp3  Pátria Amada (Beloved Homeland)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Mozambique.mp3
+MRT.mp3  Bilad al-Ubat al-Hudat al-Kiram (Land of the Proud, Guided by Noblemen)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Mauritania.mp3
+MUS.mp3  Motherland
+    https://commons.wikimedia.org/wiki/File:Motherland_(instrumental).ogg
+MWI.mp3  Mlungu dalitsani Malaŵi (O God Bless Our Land of Malawi)
+    https://commons.wikimedia.org/wiki/File:Malawian_national_anthem.oga
+MYS.mp3  Negaraku (My Country)
+    https://commons.wikimedia.org/wiki/File:Negaraku_instrumental.ogg
+NAM.mp3  Namibia, Land of the Brave
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Namibia.mp3
+NIC.mp3  Salve a ti, Nicaragua (Hail to Thee, Nicaragua)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Nicaragua_by_US_Navy_Band.ogg
+NLD.mp3  Het Wilhelmus (The William)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_"Het_Wilhelmus".wav
+NOR.mp3  Ja, vi elsker (Yes, We Love)
+    https://commons.wikimedia.org/wiki/File:Norway_(National_Anthem).ogg
+NPL.mp3  Sayaun Thunga Phulka (Made of Hundreds of Flowers)
+    https://commons.wikimedia.org/wiki/File:Sayaun_Thunga_Phool_Ka_(instrumental).ogg
+NZL.mp3  God Defend New Zealand
+    https://commons.wikimedia.org/wiki/File:New_Zealand_national_anthem,_performed_by_the_United_States_Navy_Band.wav
+OMN.mp3  As-Salam as-Sultani (Peace to the Sultan)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Oman.mp3
+PAK.mp3  Qaumi Taranah (National Anthem of Pakistan)
+    https://commons.wikimedia.org/wiki/File:Pakistani_national_anthem,_performed_by_the_U.S._Navy_Band.wav
+PAN.mp3  Himno Istmeño (Hymn of the Isthmus)
+    https://commons.wikimedia.org/wiki/File:Panama_National_Anthem.ogg
+PER.mp3  Himno Nacional del Perú (National Anthem of Peru)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_Marcha_Nacional_del_Perú_B♭_major_bpm_90.ogg
+PHL.mp3  Lupang Hinirang (Chosen Land)
+    https://commons.wikimedia.org/wiki/File:Lupang_Hinirang_instrumental.ogg
+PNG.mp3  O Arise, All You Sons
+    https://commons.wikimedia.org/wiki/File:O_Arise,_All_You_Sons_(instrumental).ogg
+POL.mp3  Mazurek Dąbrowskiego (Dąbrowski's Mazurka)
+    https://commons.wikimedia.org/wiki/File:Mazurek_Dabrowskiego.ogg
+PRT.mp3  A Portuguesa (The Portuguese)
+    https://commons.wikimedia.org/wiki/File:A_Portuguesa.ogg
+PRY.mp3  Paraguayos, República o Muerte (Paraguayans, Republic or Death)
+    https://commons.wikimedia.org/wiki/File:Paraguayan_National_Anthem.oga
+QAT.mp3  As-Salam al-Amiri (Peace to the Amir)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Qatar.ogg
+ROU.mp3  Deșteaptă-te, române! (Awaken, Romanian!)
+    https://commons.wikimedia.org/wiki/File:Desteapta-te,_romane!.ogg
+RUS.mp3  State Anthem of the Russian Federation
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Russia,_performed_by_the_United_States_Navy_Band.wav
+RWA.mp3  Rwanda Nziza (Beautiful Rwanda)
+    https://commons.wikimedia.org/wiki/File:Hymne_National_du_Rwanda.ogg
+SAU.mp3  Aash al-Malik (Long Live the King)
+    https://commons.wikimedia.org/wiki/File:Saudi_Arabian_national_anthem,_performed_by_the_United_States_Navy_Band.wav
+SDN.mp3  Nahnu Jund Allah, Jund al-Watan (We Are Soldiers of God, Soldiers of the Homeland)
+    https://commons.wikimedia.org/wiki/File:Sudanese_national_anthem,_performed_by_the_U.S._Navy_Band.oga
+SDS.mp3  South Sudan Oyee!
+    https://commons.wikimedia.org/wiki/File:South_Sudan_Oyee!_(instrumental).ogg
+SEN.mp3  Le Lion rouge (The Red Lion)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Senegal.ogg
+SGP.mp3  Majulah Singapura (Onward Singapore)
+    https://commons.wikimedia.org/wiki/File:Majulah_Singapura.ogg
+SLE.mp3  High We Exalt Thee, Realm of the Free
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Sierra%20Leone.mp3
+SLV.mp3  Himno Nacional de El Salvador (National Anthem of El Salvador)
+    https://commons.wikimedia.org/wiki/File:El_Salvador_National_Anthem.ogg
+SOM.mp3  Qolobaa Calankeed (Praise to the Flag)
+    https://commons.wikimedia.org/wiki/File:Somali_national_anthem,_performed_by_the_United_States_Navy_Band.oga
+SRB.mp3  Bože pravde (God of Justice)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Serbia,_performed_by_the_United_States_Navy_Band.wav
+STP.mp3  Independência total (Total Independence)
+    https://commons.wikimedia.org/wiki/File:Independência_total_(instrumental).ogg
+SUR.mp3  God zij met ons Suriname (God Be with Our Suriname)
+    https://commons.wikimedia.org/wiki/File:Surinamese_national_anthem,_performed_by_the_U.S._Navy_Band.ogg
+SVK.mp3  Nad Tatrou sa blýska (Lightning over the Tatras)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Slovak%20Republic.mp3
+SVN.mp3  Zdravljica (A Toast)
+    https://commons.wikimedia.org/wiki/File:Slovenia's_national_anthem,_performed_by_the_United_States_Navy_Band.oga
+SWE.mp3  Du gamla, du fria (Thou Ancient, Thou Free)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_Sweden.ogg
+SWZ.mp3  Nkulunkulu Mnikati wetibusiso temaSwati (O God, Bestower of the Blessings of the Swazi)
+    https://commons.wikimedia.org/wiki/File:Nkulunkulu_Mnikati_wetibusiso_temaSwati_(instrumental).ogg
+SYR.mp3  Humat ad-Diyar (Guardians of the Homeland)
+    https://commons.wikimedia.org/wiki/File:National_Anthem_of_Syria.ogg
+TCD.mp3  La Tchadienne (The Chadian)
+    https://commons.wikimedia.org/wiki/File:Chadian_national_anthem,_performed_by_the_United_States_Navy_Band.flac
+TGO.mp3  Terre de nos aïeux (Land of Our Forefathers)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Togo.mp3
+THA.mp3  Phleng Chat (National Anthem of Thailand)
+    https://commons.wikimedia.org/wiki/File:Thai_National_Anthem_-_US_Navy_Band.ogg
+TJK.mp3  Surudi Milli (National Anthem of Tajikistan)
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Tajikistan,_performed_by_the_U.S._Navy_Band.flac
+TKM.mp3  State Anthem of Turkmenistan
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Turkmenistan,_performed_by_the_United_States_Navy_Band.wav
+TLS.mp3  Pátria (Fatherland)
+    https://commons.wikimedia.org/wiki/File:East_Timorese_national_anthem.wav
+TTO.mp3  Forged from the Love of Liberty
+    https://commons.wikimedia.org/wiki/File:Forged_from_the_Love_of_Liberty_(instrumental).ogg
+TUN.mp3  Humat al-Hima (Defenders of the Homeland)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Tunisia.mp3
+TUR.mp3  İstiklal Marşı (Independence March)
+    https://commons.wikimedia.org/wiki/File:Istiklâl_Marsi_instrumetal.ogg
+TZA.mp3  Mungu ibariki Afrika (God Bless Africa)
+    https://commons.wikimedia.org/wiki/File:Tanzanian_national_anthem,_performed_by_the_United_States_Navy_Band.oga
+UGA.mp3  Oh Uganda, Land of Beauty
+    https://commons.wikimedia.org/wiki/File:Ugandan_national_anthem,_performed_by_the_U.S._Navy_Band.flac
+UKR.mp3  State Anthem of Ukraine
+    https://commons.wikimedia.org/wiki/File:National_anthem_of_Ukraine,_instrumental.oga
+URY.mp3  Himno Nacional de Uruguay (National Anthem of Uruguay)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_National_Anthem_of_Uruguay_(complete).ogg
+USA.mp3  The Star-Spangled Banner
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/United%20States.mp3
+UZB.mp3  State Anthem of the Republic of Uzbekistan
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Uzbekistan.mp3
+VEN.mp3  Gloria al Bravo Pueblo (Glory to the Brave People)
+    https://commons.wikimedia.org/wiki/File:United_States_Navy_Band_-_Gloria_al_Bravo_Pueblo.ogg
+VNM.mp3  Tiến Quân Ca (Marching Song)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Vietnam.mp3
+VUT.mp3  Yumi, Yumi, Yumi (We, We, We)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Vanuatu.mp3
+YEM.mp3  Al-Jumhuriyah al-Muttahidah (United Republic)
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Current/Yemen.mp3
+ZAF.mp3  National Anthem of South Africa
+    https://commons.wikimedia.org/wiki/File:South_African_national_anthem.oga
+
+
+The list at the end: recordings from https://nationalanthems.info/
+
+The United States Navy Band has not recorded these anthems, or only an older one. The site is licensed under the Creative Commons Attribution 4.0
+International licence, https://creativecommons.org/licenses/by/4.0/ . Changes for this game: made mono, equally loud and smaller, silence cut off,
+and Andorra's ends earlier.
+
+AND.mp3  El Gran Carlemany (The Great Charlemagne)
+    https://nationalanthems.info/ad.htm  (music file by Keith Terrett)
+BDI.mp3  Burundi Bwacu (Our Beloved Burundi)
+    https://nationalanthems.info/bi.htm  (music file by Keith Terrett)
+BTN.mp3  Druk Tsendhen (The Thunder Dragon Kingdom)
+    https://nationalanthems.info/bt.htm  (music file by Keith Terrett)
+IRN.mp3  National Anthem of the Islamic Republic of Iran
+    https://nationalanthems.info/ir.htm  (music file by Keith Terrett)
+NER.mp3  L'Honneur de la Patrie (The Honour of the Fatherland)
+    https://nationalanthems.info/ne.htm  (music file by Keith Terrett)
+NGA.mp3  Nigeria, We Hail Thee
+    https://nationalanthems.info/ng.htm  (music file by Keith Terrett)
+PRK.mp3  Aegukka (Patriotic Song)
+    https://nationalanthems.info/kp.htm  (no name given for the music file)
+PSX.mp3  Fida'i (National Anthem of Palestine)
+    https://nationalanthems.info/ps.htm  (music file by Keith Terrett)
+SAH.mp3  Ya Bani as-Sahara (O Sons of the Sahara)
+    https://nationalanthems.info/eh.htm  (no name given for the music file)
+SLB.mp3  God Save Our Solomon Islands
+    https://nationalanthems.info/sb.htm  (music file by Keith Terrett)
+SOL.mp3  Samo ku waar (Long Life with Peace)
+    https://nationalanthems.info/sol.htm  (no name given for the music file)
+TWN.mp3  National Anthem of the Republic of China
+    https://nationalanthems.info/tw.htm  (music file by Keith Terrett)
+WSM.mp3  O le Fu'a o le Sa'olotoga o Samoa (The Banner of Freedom)
+    https://nationalanthems.info/ws.htm  (music file by Keith Terrett)
+ZMB.mp3  Stand and Sing of Zambia, Proud and Free
+    https://nationalanthems.info/zm.htm  (music file by Codie Pereira)
+ZWE.mp3  Simudzai Mureza weZimbabwe (Blessed Be the Land of Zimbabwe)
+    https://nationalanthems.info/zw.htm  (music file by Keith Terrett)
