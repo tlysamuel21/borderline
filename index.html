@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Borderline</title>
+<meta name="description" content="A world strategy game on a map of real countries and cities. Lead flag soldiers and fleets, move borders bit by bit, build up your country and make allies.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b333a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Borderline"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cmd.css"><link rel="stylesheet" href="views.css"><link rel="stylesheet" href="phone.css">
+<script>window.early = fetch('world.json').catch(() => null); // the map travels together with the code</script>
+</head>
+<body class="boot">
+<div id="app"><script>
+// The first second, before the code is there: turn the page like fit() in ui.js does, ask for the font without waiting for it, and never leave a dead screen.
+{ const app = document.getElementById('app'), w = innerWidth, h = innerHeight; let f = 1; try { f = localStorage.getItem('borderline-flip') === '-1' ? -1 : 1; } catch {}
+  const t = h > w && w < 640 && matchMedia('(pointer:coarse)').matches ? f : 0, W = t ? h : w, H = t ? w : h; app.style.width = W + 'px'; app.style.height = H + 'px'; app.style.transform = t === 1 ? `translateX(${w}px) rotate(90deg)` : t === -1 ? `translateY(${h}px) rotate(-90deg)` : ''; app.classList.toggle('turned', t !== 0); app.classList.toggle('back', t === -1); const css = getComputedStyle(app), edge = n => parseFloat(css.getPropertyValue(n)) || 0, X = W - edge('--sl') - edge('--sr'), Y = H - edge('--st') - edge('--sb'); for (const [k, v] of [['big', X >= 1000 && Y >= 560], ['slim', X < 840], ['tiny', X < 730], ['low', Y < 326]]) app.classList.toggle(k, v);
+  window.sorry = text => { const p = document.getElementById('pickd'), b = document.getElementById('go'); document.getElementById('intro').hidden = false; p.innerHTML = `<p>${text}</p>`; b.disabled = false; b.textContent = 'Try again'; b.onclick = () => location.reload(); };
+  addEventListener('error', e => { if (e.target && e.target.tagName === 'SCRIPT') sorry('A part of the game did not load.'); }, true); setTimeout(() => { if (document.body.classList.contains('boot')) sorry('This takes longer than it should. The connection may be slow.'); }, 40000); }
+</script>
+<div id="stage"><canvas id="map" aria-label="World map"></canvas><canvas id="lab" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas></div>
+
+<header id="top" hidden>
+  <button id="who"><i class="fl" id="fl"></i><span><b id="nm"></b><span id="date"></span></span></button>
+  <nav id="nav" aria-label="Game sections"></nav>
+  <div class="speed" role="group" aria-label="Game speed"><button id="rate" aria-label="Change speed"><b></b><i></i><i></i><i></i><i></i></button><button id="play" aria-label="Play or pause"></button><button id="menu" aria-label="Menu"></button></div>
+</header>
+
+<div id="side" hidden><div id="lens"><button id="layers" title="Map view" aria-expanded="false"></button><button id="rankb" hidden></button><button id="flipv" hidden></button><button id="goalp" hidden title="Your goal"><b></b><span></span><i id="goalb"></i></button><button id="follow" hidden aria-pressed="false">Follow the action</button></div><button id="strip" hidden><span id="stript"></span></button></div>
+<div id="views" hidden></div>
+<div id="zoom" hidden><button id="here" aria-label="Go to my country"></button><button id="zin" aria-label="Zoom in"></button><button id="zout" aria-label="Zoom out"></button></div>
+<aside id="card" hidden aria-label="Selected place"></aside>
+<div id="foot"><div id="asks"></div><div id="cmd" hidden></div></div>
+
+<section id="sheet" hidden aria-label="Details">
+  <header id="grab"><h2 id="title"></h2><button id="shut" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header>
+  <div id="body">
+    <div data-p="nation">
+      <div id="ecoh"></div>
+      <div id="sliders"></div><div id="owe"></div><h3>Budget <small id="net"></small></h3><div id="money" class="rows"></div>
+      <h3>Growth <b id="gr"></b></h3><div id="grp" class="rows"></div>
+      <div id="chart"></div>
+    </div>
+    <div data-p="pol">
+      <div id="polh"></div><div id="ill"></div><div id="wars"></div>
+      <h3>What moves stability <small id="sbh"></small></h3><div id="sbp" class="rows"></div>
+      <h3>Government</h3><div class="seg" id="gov"></div><p class="note" id="govn"></p>
+      <h3>Trade</h3><div class="seg" id="trade"></div><p class="note" id="traden"></p>
+      <div id="lands"></div><div id="peers"></div>
+    </div>
+    <div data-p="army">
+      <div id="armyh"></div><div class="seg" id="armyt"></div>
+      <div id="arma"><div id="forces"></div>
+        <label class="sw" for="led"><input type="checkbox" id="led"><span>Generals lead my armies<small>They attack, defend and rest by themselves. So do fleets.</small></span></label>
+        <div id="ledx"><h3>What generals do</h3><div class="seg" id="stance"></div><p class="note" id="stancen"></p></div>
+      </div>
+      <div id="armb"><div class="seg" id="qty"></div><div id="units"></div>
+        <h3>New troops arrive in</h3><div class="chips" id="rally"></div><div id="docks"></div>
+        <div id="orders"></div>
+        <h3>Conscription</h3><div id="draftm"></div><div class="seg" id="draft"></div><p class="note" id="draftn"></p>
+        <label class="sw" for="auto"><input type="checkbox" id="auto"><span>Generals buy troops for me<small>They spend spare cash on a balanced army.</small></span></label>
+      </div>
+    </div>
+    <div data-p="lab"><div id="labnow"></div><div id="labs"></div></div>
+    <div data-p="cities"><div id="sites"></div><div id="towns"></div></div>
+    <div data-p="world"><div id="goal"></div><div id="by"></div><div id="rank"></div><div id="ranka" class="acts"></div><h3>News</h3><div id="news"></div></div>
+    <div data-p="rank"><p class="note" id="rkt"></p><div id="rkf"></div><div id="rkl"></div></div>
+    <div data-p="them"></div><div data-p="city"></div><div data-p="post"></div>
+    <div data-p="menu">
+      <div class="acts"><button id="saveb">Save now</button><button id="quit">New game</button><button class="flip">Turn the screen around</button></div>
+      <h3>How to play</h3>
+      <ul><li><b>Send soldiers.</b> Tap a soldier, then tap where it should go, or drag it there. Add and All choose more of them. You are asked before a war starts. An army is as fast as its slowest troops, so Tanks ahead sends a quick force in front.</li><li><b>Send enough.</b> The question before an attack says how it should end. Rested armies with good supply fight much better. Mountains, cities, big rivers and winter help the defender. Nuclear powers strike back when they lose too much.</li><li><b>Follow the war.</b> The flag at the left shows who is winning and what it cost, and lets you offer peace. Wide stripes are land that is changing hands.</li><li><b>Hold what you take.</b> During a war the people take up arms too. These militias wear scarves, are weak alone, and take back land you left empty. After it, armies that keep order, and occupation money, calm the land until it is yours. Too much at once hurts stability, and below 34, regions rise up. Or make a beaten country your puppet state: it fights beside you and pays you.</li><li><b>Use your money.</b> Buy troops under Army, better ones under Research, and more income and defense under Cities. High taxes slow growth, and debt costs 5% a year.</li><li><b>Cross the sea.</b> You need ports and warships to land troops overseas. Fleets also blockade enemy ports. Whoever holds both shores of a strait can close it to enemies.</li><li><b>Compare countries.</b> The button at the top left colors the map by friendship, money, strength and more, and ranks all countries.</li><li><b>Take your time.</b> You can give orders while the game is paused. Automatic lets an army fight by itself, and under Army generals can lead all of them.</li></ul>
+      <p class="note keys">With a mouse and keyboard: click to choose and to send, hold Shift to add, press A for all, H to hold, Escape to let go, Space to pause, V for the map view you had before and R for its ranking.</p>
+      <p class="note">The game starts in January 2027. No war is running then, but countries that are at war today start as bitter rivals. Economies are IMF estimates for 2026, and growth starts near the IMF forecast for 2027. Soldiers and populations are the latest listed on Wikipedia, some populations are United Nations estimates. Military spending (2025) and nuclear weapons are from SIPRI. Tanks, guns, aircraft, ships, drones and city economies are my rounded estimates. Map, cities, rivers and names from Natural Earth. Heights from NOAA and USGS. Land cover from ESA WorldCover 2021 (contains modified Copernicus Sentinel data) and climate from NASA POWER, both CC BY 4.0 and simplified. Flags from flag-icons.</p>
+    </div>
+  </div>
+</section>
+
+<main id="intro">
+  <section id="setup">
+    <header><h1>Borderline</h1><button class="flip">Turn the screen</button></header>
+    <div class="seg" id="tabs"><button data-s="mode">Mode</button><button data-s="who">Country</button><button data-s="rules">Rules</button></div>
+    <div class="scrolls"><div id="modes"></div><div id="pickl" hidden><div id="regs"></div><div id="quick"></div></div><div id="rset" hidden></div></div>
+  </section>
+  <section id="chosen"><div id="cont"></div><div id="pickd"></div><button id="go" disabled>Loading the world map…</button></section>
+</main>
+<div id="end" hidden role="dialog" aria-labelledby="endt"><div><header><i id="endf"></i><span><h1 id="endt"></h1><p id="endp"></p></span></header><div id="endn"></div><div class="acts"><button id="keep">Keep playing</button><button id="again" class="main">Play again</button><button id="other">Another country</button></div></div></div>
+</div>
+<script src="sim.js"></script><script src="geo.js"></script><script src="war.js"></script><script src="sea.js"></script><script src="gen.js"></script><script src="map.js"></script><script src="pins.js"></script><script src="ui.js"></script><script src="cmd.js"></script><script src="views.js"></script><script src="phone.js"></script>
+</body>
+</html>
