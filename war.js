@@ -316,9 +316,9 @@ Object.assign(Game.prototype, {
       if (g > p) p += (g - p) * Math.min(.3, v); else p = Math.max(g, p - .003 - (p - g) * Math.min(.3, v * 1.5));
       if (p > .5) { this.take(j, e); alt[j] = d; prog[j] = 1 - p; con.add(j); } else if (p > .004) { alt[j] = e; prog[j] = p; con.add(j); } else this.calm(j); } },
   calm(i) { this.prog[i] = 0; this.alt[i] = NONE; this.contest?.delete(i); },
-  rest(live) { // supply, readiness and wear
+  rest(live) { // supply, readiness and wear. Nobody gets ready again while troops from the sea storm the beach in front of him (raid: the last tick of that)
     const { ctl, own } = this; for (const a of live) { if (a.gone) continue; const h = ctl[a.i], still = !some(a.path), safe = own[a.i] === h && this.side(a.k, h); a.sup = clamp(a.sup + clamp(this.fed(a) - a.sup, -.033, .045), 0, 1); const top = .5 + .5 * a.sup;
-      if (!a.foes) { if (a.org < top) a.org = Math.min(top, a.org + (.009 + (still ? .011 : 0) + (safe ? .005 : 0)) * (.3 + .7 * a.sup) * (still && (a.o.k === 'rest' || a.o.k === 'flee') ? 1.4 : 1)); else a.org = Math.max(top, a.org - .008); }
+      if (!a.foes && !(this.t - a.raid < 2)) { if (a.org < top) a.org = Math.min(top, a.org + (.009 + (still ? .011 : 0) + (safe ? .005 : 0)) * (.3 + .7 * a.sup) * (still && (a.o.k === 'rest' || a.o.k === 'flee') ? 1.4 : 1)); else a.org = Math.max(top, a.org - .008); }
       if (a.sup < .15) { a.org = Math.max(0, a.org - .03); this.hurt(a, .004); if (a.org < .05 && !a.foes) this.flee(a); } else if (!safe) this.hurt(a, .0004); // starving, or just far from home
       const b = a.o.then ?? -1, on = b >= 0 && this.war[a.k * this.map.K + b] > 0;
       if (still && a.o.k === 'flee' && a.org > .55) { a.o = on ? { k: 'rest', i: a.i, then: b } : { k: 'hold' }; if (a.k === this.me && !on) this.say(`Your ${a.n} has rested and is ready again.`, 'good', a.k, a.i); }

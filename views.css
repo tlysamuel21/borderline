@@ -36,7 +36,7 @@
 
 /* the first row of the place card */
 #card .vr{border-top:0;font-weight:600}#card .vr span{color:inherit;display:flex;align-items:center;gap:6px;min-width:0}#card .vr i{flex:none;width:11px;height:11px;border-radius:2.5px;box-shadow:0 0 0 1px rgba(255,255,255,.3)}#card .vr small{font-weight:500;color:var(--soft);font-size:12px}
-#app:has(>#card:not([hidden])) #side{right:calc(212px + var(--sr))}#app.big:has(>#card:not([hidden])) #side{right:calc(252px + var(--sr))}#app.low:has(>#card:not([hidden])) #side{right:calc(316px + var(--sr))}.low #card .vr{grid-column:1/-1}
+#app:has(>#card:not([hidden]),>#foe:not([hidden])) #side{right:calc(212px + var(--sr))}#app.big:has(>#card:not([hidden]),>#foe:not([hidden])) #side{right:calc(252px + var(--sr))}#app.low:has(>#card:not([hidden])) #side{right:calc(316px + var(--sr))}.low #card .vr{grid-column:1/-1}
 #views .fav{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#views .fav button{flex-direction:column;justify-content:center;gap:6px;min-height:58px;margin:0;padding:6px 4px;text-align:center}#views .fav .pc{width:44px;height:16px}
 #rkf .tn{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--soft)}#rkf .tn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #lens.on #goalp{display:none}#app.slim.open #lens.on~#strip,#app.slim:has(>#card:not([hidden])) #lens.on~#strip{margin-left:46px}#app.slim.open:has(#cmd.ask) #strip{visibility:hidden}/* below the legend it keeps clear of the zoom buttons */

@@ -49,7 +49,7 @@ const LANDS = [
 const BLOCS = [
   'USA CAN GBR FRA DEU ITA ESP PRT NLD BEL LUX DNK NOR ISL POL CZE SVK HUN ROU BGR GRC TUR HRV SVN ALB MNE MKD EST LVA LTU FIN SWE',
   'FRA DEU ITA ESP PRT NLD BEL LUX DNK POL CZE SVK HUN ROU BGR GRC HRV SVN EST LVA LTU FIN SWE AUT IRL MLT CYP', // the European Union: its members owe each other help too
-  'RUS BLR KAZ KGZ TJK', 'USA JPN', 'USA KOR', 'USA AUS', 'USA PHL', 'CHN PRK', 'RUS PRK', 'AUS NZL', 'SAU PAK TUR',
+  'RUS BLR KAZ KGZ TJK', 'USA JPN', 'USA KOR', 'USA AUS', 'USA PHL', 'CHN PRK', 'CHN HKG', 'RUS PRK', 'AUS NZL', 'SAU PAK TUR',
   'SAU ARE QAT KWT BHR OMN', 'NGA GHA CIV SEN BEN TGO GMB LBR SLE GIN GNB CPV', 'ZAF NAM BWA ZWE ZMB MOZ AGO TZA MWI LSO SWZ',
   'KEN UGA TZA RWA', 'BRA ARG URY PRY', 'MLI BFA NER',
   'TUR AZE', 'TUR CYN', 'USA KOS', 'ALB KOS', 'GRC CYP', 'IND BTN', 'AUS PNG', 'USA THA', 'IDN TLS', 'VNM LAO', 'SEN GMB'].map(s => s.split(' '));
@@ -61,7 +61,7 @@ const TIES = [[24, 'IDN MYS SGP THA VNM PHL MMR KHM LAO BRN TLS'], [24, 'MEX GTM
 const PAIRS = `USA ISR70 SGP45 SAU40 ARE40 QAT45 KWT50 BHR50 JOR50 EGY35 MAR45 IND25 MEX22 UKR35 TWN55 ARG40 COL20 BRA8 PAN25 GUY45 SLV45 VNM20 PAK10 AFG-45 YEM-45 NIC-35 BLR-30 MMR-20 SYR5 IRQ15 GEO30 ARM30 UZB20 KAZ20 IDN20 MYS20 CHE40 SRB0 KEN35 NGA20 ZAF-10 RWA25 LBR45 CUB-50 VEN10
 UKR POL60 GBR70 DEU60 FRA60 LTU70 LVA68 EST70 FIN62 SWE62 NOR62 DNK64 NLD60 CZE52 ROU50 CAN62 ITA45 ESP45 MDA55 JPN45 AUS42 HUN-20 SVK-5 TUR25 BLR-50 PRK-60 IRN-45 CHN-5 GEO35
 RUS CHN55 IRN40 IND45 SRB48 CUB45 VEN15 NIC35 MLI48 BFA48 NER40 CAF45 SYR0 DZA42 EGY25 ERI35 TUR5 HUN5 SVK5 NOR-40 SWE-48 DNK-48 NLD-45 CZE-45 ROU-45 BGR-22 ITA-25 ESP-28 CAN-50 JPN-40 AUS-40 KOR-22 MNE-25 ALB-35 HRV-25 GRC-20 BEL-35 PRT-25 AZE-15 ARM5 MNG35 UZB35 TKM25 AFG15 MMR45 VNM38 LAO35 IDN15 ZAF25 KOS-45 PSX15 ISR0 SAU20 ARE25 BRA20
-CHN PAK65 KHM58 LAO52 MMR35 SRB42 IRN38 KAZ35 KGZ32 TJK32 UZB32 TKM30 MNG8 KOR-5 AUS-12 CAN-18 GBR-12 DEU-2 FRA2 LTU-30 ETH35 ZWE40 CUB45 VEN20 BRA22 ZAF28 HUN28 SAU28 ARE28 EGY28 SGP15 MYS15 IDN12 THA22 NPL20 BTN-12 LKA28 BGD28 MDV28 AFG22 SLB35 NZL5 CZE-15
+CHN HKG75 PAK65 KHM58 LAO52 MMR35 SRB42 IRN38 KAZ35 KGZ32 TJK32 UZB32 TKM30 MNG8 KOR-5 AUS-12 CAN-18 GBR-12 DEU-2 FRA2 LTU-30 ETH35 ZWE40 CUB45 VEN20 BRA22 ZAF28 HUN28 SAU28 ARE28 EGY28 SGP15 MYS15 IDN12 THA22 NPL20 BTN-12 LKA28 BGD28 MDV28 AFG22 SLB35 NZL5 CZE-15
 IND RUS45 FRA42 JPN42 AUS42 ISR45 ARE45 SAU32 GBR30 VNM38 SGP42 ARM35 MUS50 MDV18 LKA28 NPL15 BGD-8 MMR12 AFG12 TUR-15 AZE-18 CAN5 OMN38 IRN18 PHL30 IDN30
 TUR QAT55 PAK52 SYR45 SOM52 LBY25 UZB40 KAZ40 KGZ40 TKM32 GEO38 BIH50 KOS45 ARM-12 ISR-45 IRQ10 IRN0 EGY10 ARE12 SAU12 HUN52 UKR25 IND-15 AFG15 BGR48 MKD48
 ISR AZE50 GRC45 CYP50 DEU42 IND45 ARE22 BHR18 MAR22 EGY0 JOR0 SAU-10 IRQ-45 QAT-30 KWT-35 DZA-45 PAK-40 MYS-35 IDN-20 ZAF-42 IRL-25 ESP-15 HUN48 CZE42 ARG45 TUN-35 LBY-30
@@ -105,6 +105,7 @@ AUS TLS48 FJI52 SLB38 KIR30 IND42 VNM35
 JPN TWN52 KOR26 VNM42 THA42 AUS58 IDN38 MNG38
 KOR UKR35 VNM40 MNG32 KAZ30 AUS45
 TWN LTU45 CZE45 PRY45 GTM45 SWZ48 PLW40 MHL48
+HKG SGP52 THA38 MYS36 ARE40 SAU34 JPN24 KOR28 PHL20 IDN28 VNM26 KHM30 IND24 KAZ22 RUS18 BRA18 CHE35 DEU22 FRA24 ITA22 NLD26 AUS8 CAN4 GBR4 USA-8 TWN6
 AZE PAK48 GEO40 KAZ42 UZB42 TKM35 HUN42 ITA35 FRA-20
 ARM GEO38 GRC45 FRA50 CYP42
 GEO POL40 LTU42
@@ -221,29 +222,44 @@ function* charting(raw) { // the same work with stops, so that the page can move
   }
   for (const q of cities) q.g0 = C[q.k].gdp * .75 * q.w / sumC[q.k];
   const cap = C.map((c, k) => { const q = cities.find(q => q.k === k && q.cap); if (q) return q.i; let i = -1; for (let j = 0; j < N; j++) if (home[j] === k && (i < 0 || pop[j] > pop[i])) i = j; return i; });
+  if (N === HONG.cells) { // the cell of Hong Kong gets its shape: a little larger than life, like Singapore. Its far bank of the Pearl River goes to the cell next to it. Only the picture changes, so saves of every age keep opening
+    const { i, west, land } = HONG; for (let y = Y[i] - 9; y < Y[i] + 9; y++) for (let p = y * W + X[i] - 9; p < y * W + X[i] + 9; p++) if (cell[p] === i + 1) cell[p] = west + 1; for (const [y, a, b] of land) cell.fill(i + 1, y * W + a, y * W + b + 1); X[i] = HONG.x; Y[i] = HONG.y; }
   return { land: Uint8Array.from(terr), W, H, N, cell, X, Y, home: Uint8Array.from(home), off, nb: Uint16Array.from(nb), coast, pop, gdp0, lat, area, terr, cap, cities, C, K: C.length };
 }
 
 // ---------- the world of today ----------
-// Newer facts than those in world.json, for games that start now. A save keeps the facts it began with (opt.facts), so nothing changes in it. Sources: tools/facts.md
-const FACTS = 1, TODAY = {
+// Newer facts than those in world.json, for games that start now. A save keeps the facts it began with (opt.facts), so nothing changes in it: 0 only world.json, 1 with TODAY, 2 also with Hong Kong as a country. Sources: tools/facts.md
+const FACTS = 2, TODAY = {
   pop: 'IND 1476.6,PAK 259.3,NGA 242.4,BGD 177.8,ETH 138.9,EGY 120.1,IRN 93.2,YEM 43,UKR 37', // millions of people, the UN's estimate for 2026
   gdp: 'USA 32642,CHN 21546,DEU 5471,JPN 4342,GBR 4268,IND 4060,FRA 3554,RUS 2861,ITA 2702,BRA 2655,CAN 2490,KOR 2246,MEX 2176,AUS 2111,ESP 2085,TUR 1818,IDN 1480,NLD 1424,SAU 1343,CHE 1136,POL 1133,TWN 1020,BEL 773,ARG 768,ISR 747,SWE 745,IRL 710,SGP 668,ARE 661,NOR 652,AUT 617,THA 599,COL 573,MYS 547,VNM 542,BGD 506,PHL 502,DNK 499,ZAF 489,ROU 470,PAK 450,EGY 443,CZE 428,CHL 402,PER 400,KAZ 398,NGA 387,PRT 375,FIN 339,DZA 332,IRN 312,GRC 305,NZL 273,HUN 266,IRQ 245,UKR 229,QAT 203,MAR 196,UZB 178,SVK 167,AGO 157,KEN 151,KWT 147,BGR 147,DOM 145,ECU 138,GTM 132,GHA 129,ETH 127,VEN 124,COD 122,OMN 121,HRV 116,CRI 115,SRB 111,LKA 111,CIV 110,LUX 108,BLR 108,LTU 105,PAN 96.5,TZA 96.2,URY 95.2,AZE 89.2,SVN 88.9,MMR 83.2,TKM 83,UGA 72.2,ZWE 65.9,JOR 64.9,CMR 64.8,PRY 64,TUN 62.7,LBY 57,KHM 54.2,BOL 53.8,LVA 53.2,EST 51,BHR 46,NPL 45.6,GIN 45.3,CYP 44.3,GEO 44.1,ISL 42.8,ZMB 42.4,HND 41,GUY 40.3,HTI 39.4,SLV 39.4,BIH 37.3,PNG 36.3,MLI 34.9,ARM 33,ALB 32.8,BFA 32.4,MNG 31.1,SDN 30.9,MLT 30.5,BEN 27.4,TTO 26.8,KGZ 26.7,GAB 26,NIC 25.4,TCD 25.2,MOZ 24.8,JAM 23.9,NER 23.4,MDA 22.2,BWA 22.1,MKD 21.2,TJK 21.1,MDG 21,COG 19.1,BRN 18.9,RWA 18.7,LAO 18.4,MWI 18.3,BHS 18.3,NAM 17.9,MUS 16.9', // billions of dollars in 2026
   spend: 'ALB .57,AGO 1.26,ARG 3.73,AUT 5.88,AZE 4.9,BHR 1.5,BGD 3.66,BEN .2,BOL .57,BIH .21,BWA .59,BRN .56,BGR 2.4,BFA .84,BDI .17,KHM .72,CMR .58,TCD .6,CHL 5.15,COG .19,CIV .72,HRV 1.93,CYP .63,COD 1.08,DOM 1.04,ECU 2.71,SLV .49,EST 1.6,ETH .79,GAB .34,GEO .64,GHA .39,GTM .62,GIN .59,GUY .24,HND .58,HUN 4.62,IRL 1.46,JAM .28,JOR 2.6,KAZ 1.31,KEN 1.36,KOS .22,KGZ .56,LVA 1.7,LBN .74,LBY 1.6,LTU 3,LUX .8,MWI .13,MYS 4.55,MLI .88,MLT .12,MRT .31,MDA .1,MNG .21,MNE .16,MAR 6.3,MOZ .45,NAM .39,NPL .43,NZL 2.89,NIC .11,NER .45,NGA 1.76,MKD .35,OMN 6,PNG .11,PRY .41,PER 2.43,PHL 6.3,PRT 5.5,RWA .19,SEN .53,SRB 2.55,SVK 2.87,SVN 1.14,ZAF 3.2,LKA 1.36,SDN 2.77,TJK .22,TZA .98,THA 5.57,TGO .19,TTO .23,TUN 1.35,UGA 1.2,URY 1.91,ZMB .34,ZWE .13', // billions of dollars for the military in 2025
   nukes: 'CHN 620,IND 190,PRK 60,RUS 5420,USA 5040',
   lean: 'USA 0.2,DEU -1.3,FRA -2.4,ITA -2.8,ESP -1.7,NLD -1.1,BEL -1.3,IRL -0.3,AUT -1.5,PRT -1.9,GRC -2.2,FIN -0.9,BGR -1.6,SVK -2.3,HRV -1.6,LTU -1.4,SVN -1.2,LUX -0.8,LVA -2.2,EST -1.4,CYP 0,MLT 1.2,JPN -2.6,GBR -1.2,KOR -0.2,CAN -0.9,AUS -0.9,TWN 1.7,SGP 0.7,CHE -1.2,SWE -0.2,CZE -1.5,NOR -1.1,ISR 2.1,DNK -0.3,NZL -0.4,ISL -0.6,BGD -1.8,KHM -0.2,CHN 0.9,IND 2,IDN 0.3,LAO 0.3,MYS 0.3,MNG 1.4,MMR -2,NPL -1,PNG -0.6,PHL 0.3,LKA -0.9,THA -3,VNM 3.3,ALB -1.5,BLR -2.2,BIH -1.7,HUN -2.4,KOS -0.7,MDA -2,MNE -1.9,MKD -1.7,POL -1.6,ROU -2.2,RUS -2.2,SRB -0.2,TUR -1.1,UKR -1.8,ARG -1,BOL -4,BRA -2.8,CHL -1.2,COL -2.1,CRI -0.3,DOM 0.2,ECU -1.9,SLV -0.8,GTM -0.7,GUY 4.9,HTI -4,HND -1.2,JAM -2,MEX -2.3,NIC 0.2,PAN 0.4,PRY -0.3,PER -1.4,SUR -0.2,TTO -1.7,URY -1,VEN 3.4,DZA -0.5,ARM 1.4,AZE -1.5,BHR -1.8,DJI 1.1,EGY 0.1,GEO 1.2,IRN -2.5,IRQ -2.5,JOR -1.2,KAZ 1.4,KWT -2.5,KGZ 2.8,LBY -0.8,MRT 0.4,MAR -0.4,OMN -0.9,PAK -1.7,QAT 0.2,SAU -0.4,SOM -1.3,SDN 0,TJK 2.6,TUN -2.5,TKM -1.3,ARE 0.3,UZB 2.3,YEM -3.6,AGO -0.6,BEN 2.2,BWA -2.1,BFA 0.9,BDI 0.7,CMR -0.4,CAF -0.7,TCD 1.4,COD 1.7,COG -0.3,CIV 1.3,GNQ -4,ETH 3.4,GAB -0.6,GHA 0.7,GIN 3.8,GNB 0.3,KEN -0.4,LSO -3.8,LBR 0.2,MDG -0.2,MWI -2.4,MLI 1.8,MUS -1,MOZ -2.7,NAM -1.8,NER 2.5,NGA -0.4,RWA 3,SLE -0.3,ZAF -3.2,SDS 0,TZA 1.3,TGO 1.4,UGA 4.1,ZMB 0.3,ZWE -0.5' }; // points of growth on top of the rules, so that growth starts close to the forecast for 2027
-function today(map) { // only for a finished map: while the page loads, land and sea are still being added to it
-  if (map.today) return map.today; const C = map.C.map(c => ({ ...c, lead: c.lean || 0 })), by = new Map(C.map(c => [c.iso, c])), r = {};
+function today(map, v = FACTS) { // kept when the map is complete: while the page loads, land and sea are still being added to it
+  map = map.of || map; if (map.days?.[v]) return map.days[v]; const C = map.C.map(c => ({ ...c, lead: c.lean || 0 })), by = new Map(C.map(c => [c.iso, c])), r = {};
   for (const f in TODAY) for (const x of TODAY[f].split(',')) { const [iso, v] = x.split(' '), c = by.get(iso); if (c && v) c[f] = +v; }
   for (const c of C) c.lead = Math.max(c.lead, c.lean || 0); // led by a player no country grows slower than it did in world.json
   for (const f of ['pop', 'gdp']) r[f] = C.map((c, k) => c[f] / map.C[k][f]);
-  return map.today = { ...map, C, pop: map.pop.map((v, i) => v * r.pop[map.home[i]]), gdp0: map.gdp0.map((v, i) => v * r.gdp[map.home[i]]), cities: map.cities.map(q => ({ ...q, g0: q.g0 * r.gdp[q.k] })) };
+  let m = { ...map, C, pop: map.pop.map((v, i) => v * r.pop[map.home[i]]), gdp0: map.gdp0.map((v, i) => v * r.gdp[map.home[i]]), cities: map.cities.map(q => ({ ...q, g0: q.g0 * r.gdp[q.k] })), of: map, days: undefined, km2: undefined, slope: undefined }; // of: the map it was made from, so that nothing is added twice
+  if (v > 1 && map.N === HONG.cells) m = hongkong(m, map); if (map.sea) (map.days ??= [])[v] = m; return m;
+}
+// Hong Kong is too small for world.json: there it lies in cell i, which belongs to China and also holds Shenzhen and Zhuhai. As a country it is the last one in the list, and only new games have it.
+// It takes the cell. Shenzhen goes to the cell north of it and Zhuhai to the one in the west, over the river. China keeps its people and its economy, because its figures never counted Hong Kong
+const HONG = { cells: 23619, i: 16594, north: 16421, west: 16593, x: 2510, y: 634, land: [[633, 2508, 2511], [634, 2509, 2512], [635, 2507, 2512], [636, 2507, 2508], [636, 2510, 2511]], // land: rows of pixels, from and to
+  C: { name: 'Hong Kong', iso: 'HKG', pop: 7.52, gdp: 455, a2: 'hk', men: 37, spend: 3.5, kit: [0, 40, 18, 6, 4], lv: 4.4, lean: .6, lead: .6, reg: 'Eastern Asia', cont: 'Asia', cap: ['Hong Kong', 2510, 634], flag: 184 } };
+function hongkong(m, base) {
+  const { i, north, west, x, y, C: c } = HONG, { N, K, off, nb, bank } = m, k = m.home[i], home = base.home2 ??= Uint8Array.from(m.home, (h, j) => j === i ? K : h); // one list of owners for all these games, so that the borders are drawn only once
+  for (const [a, v] of [[m.pop, c.pop], [m.gdp0, c.gdp]]) { const had = a[i]; a[north] += .57 * had; a[west] += .07 * had; a[i] = 0; let s = 0; for (let j = 0; j < N; j++) if (home[j] === k) s += a[j]; const f = 1 + .36 * had / s; for (let j = 0; j < N; j++) if (home[j] === k) a[j] *= f; a[i] = v; } // the shares of Shenzhen, Zhuhai and Hong Kong in the cell. The last one goes to all of China
+  const area = m.area.slice(), had = area[i]; area[i] *= .2934; area[north] += .378 * had; area[west] += .3286 * had; // Hong Kong has 1,114 square km
+  const cities = m.cities.map(q => q.i !== i ? q : q.x > 2506 ? { ...q, i: north, x: 2509, y: 632 } : { ...q, i: west, x: 2504 }); cities.push({ n: c.name, x, y, i, k: K, cap: 1, w: (c.pop * 100) ** 1.06 * 1.15, p: c.pop, g0: c.gdp * .75 });
+  const e = [nb.indexOf(i, off[west]), nb.indexOf(west, off[i])], less = l => { const o = new l.constructor(l.length - 2); let n = 0; for (let j = 0; j < l.length; j++) if (j !== e[0] && j !== e[1]) o[n++] = l[j]; return o; }; // the two banks of the river are no neighbours any more
+  return { ...m, K: K + 1, C: [...m.C, c], home, area, cities, cap: [...m.cap, i], off: off.map((o, j) => o - (j > west) - (j > i)), nb: less(nb), bank: bank && less(bank), land: m.land.map((l, j) => j === i ? 7 : l), harbors: m.harbors && m.harbors.map(h => h.i === i ? { ...h, c: cities.length - 1 } : h) };
 }
 
 // ---------- other versions of the world ----------
 const UNIONS = [['North American Union', 'USA', 'USA CAN MEX', 'USA'], ['Latin Union', 'BRA', '', 'BRA'], ['European Union', 'FRA', '', 'BEL'], ['Eurasian Union', 'RUS', 'RUS BLR KAZ KGZ TJK UZB TKM ARM MNG', 'RUS'],
   ['Turkic Union', 'TUR', 'TUR AZE CYN GEO', 'TUR'], ['Arab League', 'EGY', 'EGY SAU ARE QAT KWT BHR OMN YEM IRQ SYR JOR LBN PSX LBY TUN DZA MAR SAH SDN MRT', 'EGY'], ['West African Union', 'NGA', '', 'NGA'], ['East African Federation', 'KEN', '', 'KEN'],
-  ['Southern African Union', 'ZAF', '', 'ZAF'], ['Persian Union', 'IRN', 'IRN AFG', 'IRN'], ['South Asian Union', 'IND', 'IND BGD NPL BTN LKA MDV PAK', 'IND'], ['Greater China', 'CHN', 'CHN PRK', 'CHN'],
+  ['Southern African Union', 'ZAF', '', 'ZAF'], ['Persian Union', 'IRN', 'IRN AFG', 'IRN'], ['South Asian Union', 'IND', 'IND BGD NPL BTN LKA MDV PAK', 'IND'], ['Greater China', 'CHN', 'CHN PRK HKG', 'CHN'],
   ['Pacific Pact', 'JPN', 'JPN KOR TWN AUS NZL PNG FJI SLB VUT WSM KIR MHL ISR', 'JPN'], ['ASEAN', 'IDN', 'IDN MYS SGP THA VNM PHL MMR KHM LAO BRN TLS', 'IDN']];
 function derive(map, mode) {
   if (mode === 'equal') {
@@ -294,7 +310,7 @@ const unpacked = (s, map) => { const { N, K, home } = map, G = guesses(map), o =
 
 class Game {
   constructor(base, opt) {
-    opt = { ...opt, facts: opt.facts ?? (base.sea ? FACTS : 0) }; const map = derive(opt.facts ? today(base) : base, opt.mode); this.map = map; this.opt = opt; this.grade = graded(opt.level ?? 1); const { N, K, C } = map, M = this.mode = MODES[opt.mode] || MODES.conquest;
+    opt = { ...opt, facts: opt.facts ?? (base.sea ? FACTS : 0) }; const map = derive(opt.facts ? today(base, opt.facts) : base, opt.mode); this.map = map; this.opt = opt; this.grade = graded(opt.level ?? 1); const { N, K, C } = map, M = this.mode = MODES[opt.mode] || MODES.conquest;
     this.R = rng(opt.seed || 1); this.t = 0; this.me = opt.me; this.over = null; this.log = []; this.asks = []; this.pacts = {}; this.fx = []; this.caps = {}; this.rules = { events: 1, war: 1, rise: 1, grow: 1, ...opt.rules }; this.slump = 0; this.dip = null;
     this.own = Uint8Array.from(map.home); this.ctl = Uint8Array.from(map.home);
     this.hold = new Float32Array(N).fill(1); this.gdp = Float32Array.from(map.gdp0); this.pop = Float32Array.from(map.pop);
@@ -375,7 +391,8 @@ class Game {
   // ---- cities ----
   city(n) { const q = this.map.cities[n], i = q.i, g = this.gdp[i] / this.map.gdp0[i], p = this.pop[i] / Math.max(1e-6, this.map.pop[i]); return { n, name: q.n, i, cap: this.caps[this.own[i]] == null ? !!q.cap && q.k === this.own[i] : this.caps[this.own[i]] === i, gdp: q.g0 * (q.cut || 1) * g, pop: q.p * (q.more || 1) * p, ctl: this.ctl[i], own: this.own[i], home: q.k, lvl: this.lvl[n], job: this.jobs.find(j => j.k === 'city' && j.city === n) }; }
   citiesOf(k) { const o = []; this.map.cities.forEach((q, n) => { if (this.ctl[q.i] === k) o.push(this.city(n)); }); return o.sort((a, b) => b.gdp - a.gdp); }
-  boost(n) { let v = 0; this.around(this.map.cities[n].i, 1, (i, r) => v += this.gdp[i] * (r ? .03 : .12)); return v; } // what an industrial zone adds to the economy
+  works(n, fn) { const c = this.map.cities[n].i, k = this.ctl[c]; this.around(c, 1, (i, r) => { if (this.ctl[i] === k) fn(i, r ? .03 : .12); }); } // an industrial zone helps its city and the land of the same country around it
+  boost(n) { let v = 0; this.works(n, (i, q) => v += this.gdp[i] * q); return v; } // what it adds to the economy
   cityCost(n, b) { const a = this.c[this.me], q = this.city(n), l = q.lvl[b], w = Math.sqrt(this.wage(this.pc(a))), C = this.grade.cheap; return C * (b === 0 ? this.boost(n) * .95 * (1 + .5 * l) : b === 1 ? (.3 + a.gdp * .002) * (1 + l * .5) * w : b === 2 ? 1.6 * w * (1 + l) : b === 3 ? 2.2 * w * (1 + l) : (.4 + q.gdp * .004) * w * (1 + l)); }
   forts() { const f = this.fort = new Float32Array(this.map.N).fill(1); this.map.cities.forEach((q, n) => { const l = this.lvl[n][2]; if (l) this.around(q.i, 3, (j, r) => { f[j] = Math.max(f[j], 1 + .3 * l * (1 - r * .22)); }); });
     this.camps = null; this.map.cities.forEach((q, n) => { const l = this.lvl[n][3]; if (l) { const c = this.camps ??= new Float32Array(this.map.N); this.around(q.i, 3, j => { c[j] = Math.max(c[j], .12 * l); }); } }); } // armies near a military base use more of their strength
@@ -498,7 +515,7 @@ class Game {
     if (!this.jobs.length) return; if (this.me < 0) { this.jobs = []; return; } const a = this.c[this.me], done = this.jobs.filter(j => j.t1 <= this.t); if (!done.length) return; this.jobs = this.jobs.filter(j => j.t1 > this.t);
     const last = this.nextArmy, came = new Set();
     for (const j of done) { if (j.k === 'buy') came.add(this.arrive(a, j.n, j.q, j.lv, j.at)); else if (j.k === 'mod') this.refit(a, j.n, 9, j.lv);
-      else { const q = this.map.cities[j.city]; if (this.ctl[q.i] !== this.me) continue; this.lvl[j.city][j.b]++; if (j.b === 0) this.around(q.i, 1, (i, r) => this.gdp[i] *= r ? 1.03 : 1.12); if (j.b > 1) this.forts(); this.fx.push({ k: j.b === 4 ? 'port' : 'built', x: q.x, y: q.y, t: this.t }); this.say(`${BUILD[j.b].name} finished in ${q.n}.`, 'good', this.me, q.i); } }
+      else { const q = this.map.cities[j.city]; if (this.ctl[q.i] !== this.me) continue; this.lvl[j.city][j.b]++; if (j.b === 0) this.works(j.city, (i, q) => this.gdp[i] *= 1 + q); if (j.b > 1) this.forts(); this.fx.push({ k: j.b === 4 ? 'port' : 'built', x: q.x, y: q.y, t: this.t }); this.say(`${BUILD[j.b].name} finished in ${q.n}.`, 'good', this.me, q.i); } }
     if (!a.auto) for (const x of came) if (x) { const q = this.map.cities.find(q => q.i === x.i); this.say(x.id >= last ? `Your new ${x.n} is ready${q ? ' in ' + q.n : ''}.` : `New ${x.f ? 'warships' : 'troops'} join your ${x.n}${q ? ' in ' + q.n : ''}.`, 'good', a.i, x.i); }
   }
   proud() { // good news that comes slowly: taken land that became loyal, and a new place among the economies of the world
@@ -536,7 +553,7 @@ class Game {
     for (const e of A.enemies) if (e !== b) f += this.field(e) * (this.front[e * K + a] ? .8 : .2); for (const e of B.enemies) if (e !== a) h += this.field(e) * (this.front[e * K + b] ? .5 : .1);
     return { r: h / (f + .3), n }; }
   chance(b, l = this.host[this.me]) { // the player's odds against country b with the armies l, or with all, and the words for them. odds-test.cjs plays wars to check these. Armies far away count less, over the sea odds() has that already
-    const o = this.odds(this.me, b), to = this.home0(b), land = this.touch[this.me * this.map.K + b]; let s = 0; for (const x of l) if (!x.f && !x.gone) s += x.P * x.e * (land ? clamp(1.25 - this.km(x.i, to) / 8000, .4, 1) : 1); const r = o.r * Math.min(1, s / (this.field(this.me) + .01));
+    const o = this.odds(this.me, b), to = this.home0(b), land = this.touch[this.me * this.map.K + b]; let s = 0; for (const x of l) if (!x.f && !x.gone) s += x.P * x.e * (land ? clamp(1.25 - this.km(x.i, to) / 8000, .4, 1) : 1); let r = o.r * Math.min(1, s / (this.field(this.me) + .01)); if (!land && this.foothold && r > .1) { const q = .75 + .55 * this.tough(); r = Math.min(r, (this.foothold(b, l, q * r ** .53) / q) ** 1.9); } // over the sea the first fight is the one for the beach. On a small island the whole army of the country waits there
     return { r, n: o.n, text: r > 2.2 ? 'You should win easily' : r > 1.45 ? 'You should win' : r > 1 ? 'It could go either way' : r > .5 ? 'You would probably lose' : 'You would lose badly' }; }
   field(k) { let s = 0; for (const x of this.host[k]) if (!x.f && !x.gone && !x.mil) s += x.P * x.e * (x.o.k === 'flee' ? .4 : 1); return s; } // what its armies on land are worth right now
   wild(a, b) { // 0 to 1: a border between a and b that runs through empty jungle or high mountains. Attacks get stuck there. Looked at once in two years, for all borders together
@@ -792,6 +809,6 @@ class Game {
     g.rescan = true; s.c.forEach((x, i) => Object.assign(g.c[i], x)); for (const a of g.c) { a.enemies = []; if (a.alive) for (let b = 0; b < map.K; b++) if (g.war[a.i * map.K + b]) a.enemies.push(b); } if (g.me >= 0) for (const e of g.c[g.me].enemies) g.c[e].fell ??= [0, 0]; g.tally(); g.loadWar(s); g.loadSea?.(s); g.dirty = true; return g;
   }
 }
-const api = { TODAY, the, buildMap, charting, Game, GOVS, TRADE, COST, RULES, ORDERS, YEAR, MODES, T, LAB, DRAFT, BUILD, LANDS, clamp, sum, rng, Q, NT, IND, SCI, LOG, ADM, TOPL, START, LEVELS, purpose };
+const api = { TODAY, FACTS, the, buildMap, charting, Game, GOVS, TRADE, COST, RULES, ORDERS, YEAR, MODES, T, LAB, DRAFT, BUILD, LANDS, clamp, sum, rng, Q, NT, IND, SCI, LOG, ADM, TOPL, START, LEVELS, purpose };
 if (typeof module !== 'undefined') module.exports = api; else root.Sim = api;
 })(this);

@@ -92,10 +92,10 @@ function rules() { put($('rset'), SETS.map(([k, n, o]) => k === 'real' && NOALLY
 const NOALLY = ['blitz', 'siege', 'blocs', 'equal'], NORISE = ['blitz', 'golden'], REGS = { Largest: null, Europe: ['Europe'], Asia: ['Asia'], Africa: ['Africa'], Americas: ['North America', 'South America'], Oceania: ['Oceania'] };
 function people() { // the list of countries to play
   if (!view) return put($('quick'), '<p class="note">Loading the countries…</p>');
-  const all = mode === 'blocs'; put($('regs'), all ? '' : Object.keys(REGS).map(r => `<button data-r="${r}" class="${r === reg ? 'on' : ''}">${r}</button>`).join('')); const w = REGS[reg]; let l = [...g.c].sort((a, b) => b.gdp - a.gdp); if (!all) l = w ? l.filter(c => w.includes(C(c.i).cont)) : l.slice(0, 40);
+  const all = mode === 'blocs'; put($('regs'), all ? '' : Object.keys(REGS).map(r => `<button data-r="${r}" class="${r === reg ? 'on' : ''}">${r}</button>`).join('')); const w = REGS[reg]; let l = [...g.c].sort((a, b) => b.gdp - a.gdp); if (!all) l = w ? l.filter(c => w.includes(C(c.i).cont)) : l.slice(0, 50);
   put($('quick'), l.map(c => `<button class="row ${c.i === pick ? 'on' : ''}" data-k="${c.i}">${flag(c.i)}<span><b>${esc(c.name)}</b><span>${ppl(c.pop)} people</span></span><em>${money(c.gdp)}</em></button>`).join(''));
 }
-const world0 = m => new Game(map, { seed: 1, me: -1, level: 1, alliances: true, mode: m }); // a world to look at behind the start screen
+const world0 = m => new Game(map, { seed: 1, me: -1, level: 1, alliances: true, mode: m, facts: Sim.FACTS }); // a world to look at behind the start screen, also before land and sea are there
 function setGame(m) {
   const iso = pick >= 0 && preview ? preview.map.C[pick].iso : 'TUR', changed = !preview || (m === 'blocs') !== (mode === 'blocs') || (m === 'equal') !== (mode === 'equal'); mode = m;
   for (const b of $('modes').children) { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); } $('tabs').children[1].hidden = m === 'watch'; if (m === 'watch' && step1 === 'who') page('mode'); if (!view) return rules();

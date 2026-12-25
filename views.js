@@ -46,7 +46,9 @@ const chosen = () => UI.sel >= 0 ? UI.sel : UI.cur ? g.ctl[UI.cur.i] : -1; // th
 const two = v => { const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }; // two figures are enough on a scale
 const usd = v => v >= 1e6 ? '$' + +(v / 1e6).toPrecision(v < 1e7 ? 2 : 3) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v), few = v => v >= 10 ? Math.round(v).toLocaleString('en-US') : v >= 1 ? v.toFixed(1) : 'under 1';
 // Real square km of each cell. map.area serves to share out people and is too small in the far north, so it is put right for the projection.
-const size = () => g.map.km2 ??= Float32Array.from(g.map.area, (a, i) => { const l = g.map.lat[i] * Math.PI / 180; return a / Math.cos(l) / (1.0148 + 1.15925 * l ** 4 - 1.01493 * l ** 6 + .21654 * l ** 8); });
+// City states and small islands are drawn larger than life: here are their real square km, for Singapore, Bahrain, Malta, the Maldives, Andorra, Mauritius and the Comoros. Hong Kong has its own in sim.js
+const REAL = { 19345: 745, 15696: 778, 13677: 315, 18933: 100, 19042: 200, 12113: 468, 21711: 2096, 20731: 1148, 20821: 713 };
+const size = () => g.map.km2 ??= Float32Array.from(g.map.area, (a, i) => { if (REAL[i]) return REAL[i]; const l = g.map.lat[i] * Math.PI / 180; return a / Math.cos(l) / (1.0148 + 1.15925 * l ** 4 - 1.01493 * l ** 6 + .21654 * l ** 8); });
 // The rules thin out people and money towards the north in three steps, at 54, 60 and 66 degrees. On the map these would be straight lines, so for the colors
 // the steps become a slope: two factors for each cell, and every country keeps its sums. If the numbers do not follow these steps, nothing is changed.
 const slope = () => { const m = UI.view.map; if (m.slope) return m.slope; const { pop, gdp0, home, lat, area, terr, C } = m, step = l => l > 66 ? .01 : l > 60 ? .12 : l > 54 ? .5 : 1, soft = l => clamp((69 - l) / 17, .1, 1) ** 2.2, w = Float64Array.from(area, (a, i) => a * [1, .35, .08][terr[i]]), A = new Float64Array(C.length), B = new Float64Array(C.length), p = new Float32Array(N).fill(1), q = new Float32Array(N).fill(1); let fits = !!terr;
@@ -170,7 +172,7 @@ function paint(force) {
   // on the map the last bit of the ramp is for places without a value
   V.def ??= { id: V.id, by: V.by, color: k => P.rgb[k] || hex(EMPTY), value: i => cells[i] < 0 ? 1 : cells[i] * .94, ramp: V.fill && [...V.ramp.map(([v, c]) => [v * .94, c]), [.97, EMPTY], [1, EMPTY]] };
   if (drawn !== V || force || !view.tint) { drawn = V; view.setView?.(V.def); } else { view.tint(); view.need = true; }
-  const now = performance.now(); if (now - saidAt > NOTE && view.names) { const t = words() ? view.names.slice(0, 70).map(n => V.s(p.v[n.k])).join() : ''; if (t !== said) { said = t; saidAt = now; view.needLab = true; } } }
+  const now = performance.now(); if (now - saidAt > NOTE && view.names && view.game === g) { const t = words() ? view.names.slice(0, 70).map(n => V.s(p.v[n.k])).join() : ''; if (t !== said) { said = t; saidAt = now; view.needLab = true; } } }
 // In winter, snow would lie over the colors. While they stand for numbers the ground is drawn as in July, when little more than Greenland is white
 { const p = MapView.prototype, f = p.ease; if (f) p.ease = function (now) { if (this.season != null) this.winter = this.season; const r = f.call(this, now); this.season = this.winter; if (this.def && this.def.by !== 'land') this.winter = 1; return r; }; }
 const FONT = (w, n) => `${w} ${n}px Archivo, Arial, sans-serif`, WIDE = new Map(), wide = (c, t) => { const k = c.font + t; let w = WIDE.get(k); if (w == null) { if (WIDE.size > 900) WIDE.clear(); WIDE.set(k, w = c.measureText(t).width); } return w; };

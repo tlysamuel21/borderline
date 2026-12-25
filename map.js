@@ -311,7 +311,7 @@ class MapView {
 
   // ---------- following the game ----------
   sync(game) {
-    const now = performance.now(), fresh = this.game !== game || !this.A || this.still, ticked = game.t !== this.tick; this.game = game; const map = game.map, { N } = map; if (this.homes !== map.home) this.raster(map); if (this.painted !== map) this.paint(map);
+    const now = performance.now(), fresh = this.game !== game || !this.A || this.still, ticked = game.t !== this.tick; if (this.game && this.game.map !== game.map) this.names = null; /* other countries, other names */ this.game = game; const map = game.map, { N } = map; if (this.homes !== map.home) this.raster(map); if (this.painted !== map) this.paint(map);
     if (!this.A || this.A.length !== N) { this.A = new Uint8Array(N); this.B = new Uint8Array(N); this.S = new Float32Array(N); this.S0 = new Float32Array(N); this.S1 = new Float32Array(N); this.V = new Float32Array(N); this.V1 = new Float32Array(N); this.how = new Uint8Array(N); this.run = []; }
     this.tick = game.t; const { ctl, own, alt, prog, hold } = game, { A, B, S, S1, V, V1, how } = this, home = map.home, turned = []; if (fresh) this.run.length = 0;
     for (let i = 0; i < N; i++) {
