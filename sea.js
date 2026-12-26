@@ -329,7 +329,7 @@ Object.assign(Game.prototype, {
   tolls(k) { return this.map.sea ? this.ledger().toll[k] : 0; },
 
   // ---- how far ships can carry an army ----
-  range(a) { const c = this.c[a]; let b = 0; if (a === this.me) this.map.cities.forEach((q, n) => { if (this.lvl[n][3] && this.ctl[q.i] === a) b = Math.max(b, this.lvl[n][3]); }); return 700 + 330 * Math.max(0, c.lv[LOG] - 1) + Math.min(2600, c.u[SHIP] * 18) + b * 400; },
+  range(a) { const c = this.c[a]; let b = 0; if (a === this.me) this.map.cities.forEach((q, n) => { if (this.lvl[n][3] > 1 && this.ctl[q.i] === a) b = Math.max(b, this.lvl[n][3] - 1); }); return 700 + 330 * Math.max(0, c.lv[LOG] - 1) + Math.min(2600, c.u[SHIP] * 18) + b * 600; }, // larger military bases send ships farther
   spread(k, max) { // distances from the ports country k may use to every coast, kept for a while: { d: km to each country, tide }
     const C = this.gaps ??= new Map(), m = this.shutTo(k), o = C.get(k); if (o && o.m === m && this.t >= o.t && this.t - o.t < 30 && o.max >= max) { C.delete(k); C.set(k, o); return o; } const { map } = this, sea = shores(map), { K, N } = map, l = this.ports.filter(p => p.shut < .8 && this.usable(p, k)).map(p => [p.s, this.ctl[p.i] === k ? 0 : 500]), tide = new Tide(sea, m).start(l), d = new Float32Array(K).fill(1e9); tide.to(-1, max);
     const { at, by } = sea, { ctl } = this; for (let j = 0; j < at.length; j++) { const v = tide.D[at[j]]; if (v < d[ctl[by[j]]]) d[ctl[by[j]]] = v; } const r = { t: this.t, m, max, d, tide }; C.delete(k); if (C.size > 29) C.delete(C.keys().next().value); C.set(k, r); return r; },
