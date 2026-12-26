@@ -42,15 +42,16 @@ const wipe = D => { for (const i of D.had) D.F[i] = D.M[i] = 0; D.had.length = 0
 
 // ---------- one country at war ----------
 function lead(g, D, c) {
-  const k = c.i, { K } = g.map, { ctl, own, pop, war, ally } = g, human = k === g.me, Z = g.skill?.[k] || (human ? OURS : [EASY, BASE, HARD][g.grade.wit]); let order = human ? c.stance : 'push';
+  const k = c.i, { K } = g.map, { ctl, own, pop, war, ally } = g, human = k === g.me, like39 = !!g.saga && (!human || c.led), Z = g.skill?.[k] || (human ? OURS : [EASY, BASE, HARD][g.grade.wit]); let order = human ? c.stance : 'push';
   const I = g.isles(), all = g.host[k].filter(a => !a.f && !a.gone && !a.mil && a.s < 0 && !a.trip); let L = all.filter(a => a.auto && a.o.k !== 'flee' && a.o.k !== 'join'); D.fronts[k] = cut(g, D, k); if (!L.length) return;
   if (human && order === 'guard' && L.length > 2) L = police(g, D, c, L, Math.round(L.length / 4)); // a quarter of the army keeps order
   const planned = c.plan ? c.plan.b : -1, foes = planned >= 0 && !c.enemies.includes(planned) ? [...c.enemies, planned] : c.enemies, pals = []; for (let b = 0; b < K; b++) if (b !== k && ally[k * K + b] && g.c[b].alive && g.c[b].enemies.some(e => war[k * K + e])) pals.push(b);
   const S = [...D.fronts[k]]; for (const b of pals) for (const s of D.fronts[b]) if (war[k * K + s.e] && ctl[s.i] === b) S.push({ ...s, pal: true });
   const A = [], B = []; for (const e of foes) for (const a of g.host[e]) if (!a.f && !a.gone && a.s < 0) A.push(a); for (const b of pals) for (const a of g.host[b]) if (able(a)) B.push(a);
+  if (g.lulls && !human) for (const s of S) s.dull = g.lulls[k * K + s.e]; // a quiet front: both sides stay behind their lines
   wipe(D); lay(g, D, D.F, A.filter(a => a.o.k !== 'flee')); lay(g, D, D.M, B); // F: the enemy's strength around each cell. M: what friends do there, own armies are added sector by sector
   const boats = g.ferry && (!human || order === 'push') && S.some(s => L.some(a => I[a.i] !== I[s.i])) && navy(g, [k, ...pals]) > .6 * navy(g, foes); // armies cross the sea only when the enemy's warships cannot sink them
-  const cap = g.home0(k), capOk = ctl[cap] === k, total = sum(L.map(might)) + 1e-6, foeAll = sum(A.map(might)) + 1e-6;
+  const cap = g.home0(k), capOk = ctl[cap] === k, total = sum(L.map(might)) + 1e-6, foeAll = sum(A.map(a => might(a) * (g.lulls && !human && g.lulls[k * K + a.k] ? .25 : 1))) + 1e-6; // an enemy behind a quiet front counts little
 
   // tired armies rest, rested ones come back, those cut off break out
   const fit = []; for (const a of L) { if (a.job && a.job.k === 'land') a.job = null; const j = a.job, m = might(a); if (j && j.k === 'rest') { if (a.org > .84 && a.sup > .45 || g.t - j.t > 60 || D.F[a.i] > 3 * m && !a.hit) a.job = null; else continue; }
@@ -62,27 +63,33 @@ function lead(g, D, c) {
   if (!human && total > Z.call * foeAll) { // a small war does not need the whole army: those at the front or nearest go, the rest guard the country
     const d = a => { let v = 1e9; for (const s of S) v = Math.min(v, far(a.i, s.i) + (I[a.i] === I[s.i] ? 0 : boats ? 700 : 9000)); return v - (a.job && FIGHT.has(a.job.k) ? 900 : 0); }, l = fit.map(a => [a, d(a)]).sort((a, b) => a[1] - b[1]), home = []; let v = 0; fit.length = 0; for (const [a, m] of l) if (v < Z.call * foeAll + 1 || m < 250 || !fit.length) { fit.push(a); v += might(a); } else home.push(a); if (home.length) posts(g, D, c, home, false); }
 
+  const W = like39 && g.wards(k); if (W) { const free = new Set(fit); for (const [i, v] of W) { if (S.some(s => far(s.i, i) < 420)) continue; let need = v * total; for (let n = 0; n < 2 && need > .3 * v * total; n++) { let b = null, bv = 1e9; for (const a of free) { const m = might(a), d = far(a.i, i) - (a.job && a.job.k === 'post' && a.job.s === i ? 2500 : 0) + (m > 2 * need ? 900 : 0); if (d < bv) { bv = d; b = a; } } if (!b) break; free.delete(b); need -= might(b); // some armies guard places far from the front
+        if (far(b.i, i) < 130) { b.job = { k: 'post', s: i, i: b.i, t: g.t }; if (b.o.k !== 'hold' && !b.foes) g.tell(b, 'hold', {}); } else if (!(b.o.k === 'go' && b.job && b.job.k === 'post' && b.job.s === i)) { b.job = { k: 'post', s: i, i, t: g.t }; D.todo.add(b); } } } fit.length = 0; fit.push(...free); if (!fit.length) return; }
+
   // what each sector is worth, what stands against it, and what it needs
-  for (const s of S) { let F = 0, O = 0; for (const i of s.c) { if (D.F[i] > F) F = D.F[i]; O += D.M[i]; } s.F = F; s.O = O / s.c.length; s.G = 0; s.T = 0; s.list = []; s.near = []; const z = g.zone(s.i); let mine = 0, theirs = 0, lost = 0; for (let m = 0; m < z.c.length && z.d[m] < 340; m++) { const i = z.c[m]; if (ctl[i] === k) mine += pop[i]; else if (ctl[i] === s.e) { theirs += pop[i]; if (own[i] === k) lost += pop[i]; } }
+  const far1 = like39, near0 = b => !!g.map.era && (g.c[b].lord === k || k === g.ix.GBR && b === g.ix.EGY); // friends that a country of 1939 defends like its own land
+  const He = g.stop39, bar = He && !human ? g.camp39[k] : 0; // land that never fell: no use in running against it
+  for (const s of S) { let F = 0, O = 0, open = 0, shut = 0; for (const i of s.c) { if (D.F[i] > F) F = D.F[i]; O += D.M[i]; } s.F = F; s.O = O / s.c.length; s.G = 0; s.T = 0; s.list = []; s.near = []; const z = g.zone(s.i); let mine = 0, theirs = 0, lost = 0; for (let m = 0; m < z.c.length && z.d[m] < 340; m++) { const i = z.c[m]; if (ctl[i] === k) mine += pop[i]; else if (ctl[i] === s.e) { if (bar && He[i] & bar && s.e !== g.me) { shut++; continue; } open++; theirs += pop[i]; if (own[i] === k) lost += pop[i]; } }
+    if (shut > 2 * open) s.dull = 1;
     for (const a of A) if (a.k === s.e) { const d = far(a.i, s.i); if (d < 1100) s.T += might(a) * (1 - d / 1100); if (d < 480) s.near.push(a); }
     const e = g.c[s.e], dc = capOk ? far(cap, s.i) : 1e4, ec = far(g.home0(s.e), s.i);
-    s.v = (.5 + 2 * Math.sqrt(mine / (c.ownPop + .1)) + 1.8 * clamp(1 - dc / 600, 0, 1)) * (s.pal ? .55 : 1); s.w = (.5 + 1.6 * Math.sqrt(theirs / (e.ownPop + .1)) + 1.1 * clamp(1 - ec / 700, 0, 1) + (lost > 0 ? .8 + 2 * Math.sqrt(lost / (c.ownPop + .1)) : 0)) * (s.pal ? .7 : 1);
-    s.need = Math.max(Z.need * s.F + Z.near * s.T - s.O * .8, .04 * foeAll, .5); }
+    s.v = (.5 + 2 * Math.sqrt(mine / (c.ownPop + .1)) + 1.8 * clamp(1 - dc / 600, 0, 1)) * (s.pal ? near0(ctl[s.i]) ? 1.6 : .55 : 1) * (far1 ? g.stress(k, s) : 1); s.w = (.5 + 1.6 * Math.sqrt(theirs / (e.ownPop + .1)) + 1.1 * clamp(1 - ec / 700, 0, 1) + (lost > 0 ? .8 + 2 * Math.sqrt(lost / (c.ownPop + .1)) : 0)) * (s.pal ? .7 : 1);
+    s.need = Math.max(Z.need * s.F + Z.near * s.T - s.O * .8, .04 * foeAll, .5) * (s.dull ? .4 : 1); }
 
   // where to push: as many places as the strength allows, best chances first, and not somewhere else every month
   const rho = (total + .5 * sum(B.map(might))) / foeAll, reach = s => { const l = fit.map(a => might(a) * clamp(1.15 - far(a.i, s.i) / 2200, .1, 1)).sort((a, b) => b - a); return (l[0] || 0) + (l[1] || 0) + (l[2] || 0) * Z.three; };
   if (human && order === 'push' && rho < Z.dare) order = 'hold'; // too weak to win now: they keep what they have and wait for new troops
-  if (order === 'push') { for (const s of S) s.q = s.w * clamp(reach(s) / (1.25 * s.F + .3 * s.T + 1) / 1.6, 0, 1.4) ** 1.5 * (fit.some(a => a.job && a.job.k === 'push' && far(a.job.s, s.i) < 260) ? 1.7 : 1);
+  if (order === 'push') { for (const s of S) s.q = s.w * clamp(reach(s) / (1.25 * s.F + .3 * s.T + 1) / 1.6, 0, 1.4) ** 1.5 * (fit.some(a => a.job && a.job.k === 'push' && far(a.job.s, s.i) < 260) ? 1.7 : 1) * (s.dull ? 0 : 1);
     let spare = total - .62 * sum(S.map(s => s.need)), n = 0; const top = rho > Z.many ? 6 : rho > Z.two ? 3 : 1; for (const s of [...S].sort((a, b) => b.q - a.q)) { if (n >= top || s.q < .1) break; const want = Z.mass * s.F + Z.back * s.T + 2; if (n && spare < want * .8 || reach(s) < s.F * Z.reach) continue; s.push = true; s.need = Math.max(s.need, want - s.O * .6); s.v = s.v * .5 + 1.4 + s.w * .7; spare -= want; n++; } }
 
   // share out the armies: young jobs stay, the others go where they help most
-  const near = i => { let b = null, bd = 330; for (const s of S) { const d = far(s.i, i); if (d < bd) { bd = d; b = s; } } return b; }, give = (a, s) => { s.G += might(a); s.list.push(a); a.at = s; }, shut = (a, s) => I[a.i] !== I[s.i] && !boats || a.bar && g.t < a.bar.t && far(a.bar.i, s.i) < 700;
+  const near = i => { let b = null, bd = 330; for (const s of S) { const d = far(s.i, i); if (d < bd) { bd = d; b = s; } } return b; }, give = (a, s) => { s.G += might(a); s.list.push(a); a.at = s; }, far0 = like39 && g.saga.live, shut = (a, s) => I[a.i] !== I[s.i] && (!boats || far0 && s.pal && !g.helps(k, ctl[s.i])) || far0 && g.tied(a, s) || a.bar && g.t < a.bar.t && far(a.bar.i, s.i) < 700;
   const open = []; for (const a of fit) { a.at = null; const j = a.job; if (j && (j.k === 'push' || j.k === 'hold' || j.k === 'chase')) { a.was = near(j.s); if (a.was && g.t - j.t < KEEP && !shut(a, a.was)) { give(a, a.was); continue; } } else a.was = near(a.i); open.push(a); }
   for (const a of open.sort((a, b) => might(b) - might(a))) { const p = might(a); let b = null, bv = -1e9; for (const s of S) { if (shut(a, s)) continue; const d = far(a.i, s.i), sea = I[a.i] !== I[s.i], v = s.v * (use((s.G + p) / s.need) - use(s.G / s.need)) - (sea ? Math.min(d, 3000) / 2600 + .3 : d / 2600) + (a.was === s ? .22 : 0); if (v > bv) { bv = v; b = s; } } if (b) give(a, b); }
   const gap = s => s.v * (1 - use(s.G / s.need)); let worst = null; for (const s of S) if (!worst || gap(s) > gap(worst)) worst = s; // one army may leave a quiet place for a place in trouble
   if (worst && worst.G < .7 * worst.need) { let b = null, bv = .12; for (const a of fit) { const s = a.at; if (s === worst || !s || s.push && s.list.length < 3 || shut(a, worst)) continue; const p = might(a), v = worst.v * (use((worst.G + p) / worst.need) - use(worst.G / worst.need)) - s.v * (use(s.G / s.need) - use((s.G - p) / s.need)) - far(a.i, worst.i) / 2200 - (I[a.i] === I[worst.i] ? 0 : .4); if (v > bv) { bv = v; b = a; } } if (b) { const s = b.at; s.list.splice(s.list.indexOf(b), 1); s.G -= might(b); give(b, worst); } }
 
-  for (const s of S) if (s.list.length) sector(g, D, c, s, order, Z);
+  for (const s of S) if (s.list.length) sector(g, D, c, s, s.dull ? 'hold' : order, Z);
   tidy(g, S, fit, total, human, Z); for (const a of fit) a.at = a.was = null; }
 
 function sector(g, D, c, s, order, Z) { // orders for the armies of one sector
@@ -145,11 +152,12 @@ function posts(g, D, c, l, all = true) { // spread armies over the capital, risk
   for (const [b, e] of edges(g, D, k)) { if (g.war[k * K + b]) continue; let w = danger(g, k, b); if (w < .1) continue; const at = e[e.length >> 1]; let mass = 0; if (g.rel[b * K + k] < 0) for (const x of g.host[b]) if (!x.f && far(x.i, at) < 520) mass += x.P; mass = clamp(mass / (g.P(k) + .1) - .35, 0, 1.3); if (mass > .3) D.alarm[k] = g.t + 90; w *= 1 + 1.6 * mass; // a neighbour massing troops is answered
     const parts = e.length > 46 ? [.5, .18, .82] : e.length > 20 ? [.3, .7] : [.5]; parts.forEach((f, n) => want.push({ i: e[Math.min(e.length - 1, e.length * f | 0)], w: w * (n ? .7 : 1), b })); }
   let T = D.homes.get(k); if (!T) D.homes.set(k, T = g.map.cities.filter(q => g.ctl[q.i] === k).sort((a, b) => b.p - a.p).slice(0, 7)); for (const q of T) if (g.ctl[q.i] === k) want.push({ i: q.i, w: .1 + .11 * Math.sqrt(q.p) });
+  const sent = g.map.posts?.[k]; if (sent && !human) for (const [i, m] of sent) if (g.ctl[i] === k || g.ally[k * K + g.ctl[i]] && g.saga && g.saga.live) want.push({ i, w: .3 + .06 * m }); // where its armies stood in 1939
   want.sort((a, b) => b.w - a.w); const at = []; for (const gap of [420, 230, 90]) for (const w of want) if (at.length < l.length && !at.includes(w) && !at.some(p => far(p.i, w.i) < gap)) at.push(w); if (!at.length) return; const W = sum(at.map(p => p.w)), left = new Set(l); let moves = 0;
   const I = g.isles(); for (const p of at) { let a = null, bv = 1e9; for (const x of left) { const sea = I[x.i] !== I[p.i]; if (sea && !g.ferry) continue; const v = far(x.i, p.i) / 900 + (sea ? .8 : 0) + .5 * Math.abs(Math.log((x.P + .01) / (P * p.w / W + .01))) - (x.job && x.job.k === 'post' && far(x.job.i, p.i) < 260 ? .7 : 0); if (v < bv) { bv = v; a = x; } } if (!a) continue; left.delete(a); a.share = p.w / W;
     if (a.o.k === 'go' && a.job && a.job.k === 'post' && far(a.job.i, p.i) < 260) continue; if (far(a.i, p.i) < 230) { if (!a.job || a.job.k !== 'post') a.job = { k: 'post', s: p.i, i: a.i, t: g.t }; if (a.o.k !== 'hold' && a.o.k !== 'go') g.tell(a, 'hold', {}); continue; } if (moves >= (all ? 2 : 1) || human && p.w < .4) continue; moves++; a.job = { k: 'post', s: p.i, i: camp(g, k, p.i, 170), t: g.t }; D.todo.add(a); }
   for (const a of left) { a.share = .02; if (!a.job || a.job.k !== 'post') { a.job = { k: 'post', s: a.i, i: a.i, t: g.t }; if (a.o.k !== 'hold') g.tell(a, 'hold', {}); } }
-  if (human) return; const n = clamp(Math.round(.7 + Math.log2(1 + P / 14)), 1, 9), big = l.reduce((x, y) => y.P > x.P ? y : x), low = l.reduce((x, y) => y.P < x.P ? y : x); // the right number of armies for its size
+  if (human) return; const n = clamp(Math.round(.7 + Math.log2(1 + P / 14)), 1, 9), big = l.reduce((x, y) => y.P > x.P ? y : x), low = l.reduce((x, y) => y.P < x.P ? y : x); if (sent && l.length < sent.length + 3) return; // the right number of armies for its size
   if (l.length < n && big.P > 1.9 * P / l.length || l.length < n - 2 && big.P > 5) { const id = g.split(big.id, .5), x = id && g.army(id); if (x) x.job = null; } else if (l.length > 1 && (l.length > n + 2 || low.P < .12 * P / l.length)) { let b = null, bd = 2500; for (const x of l) if (x !== low) { const d = far(x.i, low.i); if (d < bd) { bd = d; b = x; } } if (b) g.merge([b.id, low.id]); } }
 
 function police(g, D, c, l, n) { // some armies keep order in occupied land. Returns the others
@@ -159,15 +167,15 @@ function idle(g, D, c, l) { // at war, but no enemy within reach over land
   if ((g.t + c.i) % 40 < TURN) posts(g, D, c, l); }
 
 function obey(g, D) { // ways take time to find, so a tick has room for about a dozen short ones, or a few and then one that is very long or goes over the sea
-  const I = g.isles(); let n = 0; for (const a of D.todo) { if (n > 16) return; const j = a.job; if (n > 3 && j && j.i >= 0 && (I[a.i] !== I[j.i] || far(a.i, j.i) > 1500)) continue; D.todo.delete(a); if (!j || a.gone || a.s >= 0 || a.trip || a.o.k === 'flee' || !(j.i >= 0) || !a.auto && a.k === g.me) continue; if (a.i === j.i) { g.tell(a, 'hold', {}); continue; } if (a.o.k === 'go' && a.o.i === j.i && a.path && a.path.length) continue;
+  const I = g.isles(), era = g.map.era; let n = 0, late = null; for (const a of D.todo) { if (n > 16) return; const j = a.job; if ((n > 3 || era && a !== late) && j && j.i >= 0 && (I[a.i] !== I[j.i] || far(a.i, j.i) > 1500)) { if (era && !late && n < 11) { late = a; D.todo.delete(a); D.todo.add(a); } continue; } /* in 1939 the empires have so many long ways that the short ones go first: a long one goes to the end of the line and has its turn there */ D.todo.delete(a); if (!j || a.gone || a.s >= 0 || a.trip || a.o.k === 'flee' || !(j.i >= 0) || !a.auto && a.k === g.me) continue; if (a.i === j.i) { g.tell(a, 'hold', {}); continue; } if (a.o.k === 'go' && a.o.i === j.i && a.path && a.path.length) continue;
     const why = g.tell(a, 'go', { i: j.i }); n += a.trip ? 16 + 1 : why ? 5 : 1 + a.path.length / 9; if (why) { a.bar = { i: j.i, t: g.t + 80 }; if (j.k === 'push' && g.c[a.k].enemies.includes(g.ctl[j.i])) g.tell(a, 'take', { b: g.ctl[j.i] }); else a.job = null; } } }
 
 Object.assign(Game.prototype, {
   command() { // called every tick, before the armies move
     const D = desk(this), { c, t } = this, slow = this.grade.wit ? 1 : 2; if (t - D.t >= TURN || t < D.t || this.rescan && t !== D.t) survey(this, D); if (t % 240 === 0) D.homes.clear(); let wars = 0; for (const a of c) if (a.alive && a.enemies.length) wars++; this.busyK = wars;
-    let n = 0; const turn = clamp(Math.ceil(wars / 3), TURN, 2 * TURN) * slow; for (const a of c) if (a.alive && !a.fallen) { if (a.enemies.length || a.plan) { if ((t + n++) % (a.i === this.me ? TURN : turn) === 0) lead(this, D, a); } // countries at war take turns, so no tick gets them all
+    let n = 0; const turn = clamp(Math.ceil(wars / 3), TURN, 2 * TURN) * slow; for (const a of c) if (a.alive && !a.fallen) { if (a.enemies.length || a.plan) { if ((t + n++) % (a.i === this.me ? TURN : turn) === 0 || this.eager && this.eager.includes(a.i) && a.i !== this.me) lead(this, D, a); } // countries at war take turns, so no tick gets them all
       else if ((t + 7 * a.i) % (D.alarm[a.i] > t ? 15 : a.i === this.me && a.occPop + a.loose > .05 ? 20 : this.host[a.i].length < 4 ? 120 : 60) === 0) { const l = this.host[a.i].filter(x => x.auto && !x.mil && able(x) && x.o.k !== 'join'); if (l.length) posts(this, D, a, l); } }
-    obey(this, D); },
+    if (this.eager) this.eager = undefined; obey(this, D); },
   frontP(k, b) { // how strong country k is where it meets country b
     const S = desk(this).fronts[k].filter(s => s.e === b); let v = 0; for (const a of this.host[k]) { if (a.f || a.gone) continue; let d = 1e9; for (const s of S) d = Math.min(d, far(s.i, a.i)); v += a.P * a.e * (a.o.k === 'flee' ? .4 : 1) * (S.length ? clamp(1.2 - d / 1500, .15, 1) : .3); } return v; },
   massed(k, b) { // before an attack: how much of the army it needs already stands at that border, 0 to 1

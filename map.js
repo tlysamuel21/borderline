@@ -174,7 +174,7 @@ const STEPS = [1, .82, .66, .52, .4], PACE = 'borderline-pace', TRY = 'borderlin
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const IVORY = [247, 240, 220];
 const TONES = ['#7c9bd4', '#e2c07f', '#a58cab', '#96b57c', '#cf9f6a', '#6fb0a4', '#b9a5dc', '#b3b05c', '#cfa0bd', '#8a9fb4', '#c5d181', '#6c9c78', '#efc9a2', '#8f8ac6', '#b59a7a', '#a9c9b4'].map(hex);
-const FIRST = { RUS: 3, CHN: 1, CAN: 2, USA: 10, BRA: 5, AUS: 4, IND: 6, KAZ: 0, ARG: 8, DNK: 15, SAU: 12 }; // big countries choose their color first
+const FIRST = { RUS: 3, CHN: 1, CAN: 2, USA: 10, BRA: 5, AUS: 4, IND: 6, KAZ: 0, ARG: 8, DNK: 15, SAU: 12 }, FIRST39 = { SUN: 4, DEU: 9, GBR: 8, FRA: 0, ITA: 3, JPN: 2, CHN: 1, USA: 10, IND: 6, CAN: 13, AUS: 14, BRA: 5, ARG: 12, TUR: 7, IRN: 11, SAU: 12 }; // big countries choose their color first
 const lab = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), l = Math.cbrt(.4122 * r + .5363 * g + .0514 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .6300 * b); return [.2105 * l + .7936 * m - .0041 * s, 1.9780 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; };
 const gap = (a, b) => Math.hypot((a[0] - b[0]) * .8, a[1] - b[1], a[2] - b[2]);
 const START = [0, .28, .5, .85, 1.4, 2.2, 3.2]; // the zoom at which rivers of each rank appear
@@ -292,9 +292,9 @@ class MapView {
   // ---------- colors ----------
   paint(map) { // neighbours never share a color, and countries near each other differ clearly
     const { N, K, off, nb, home, X, Y } = map, w = new Float32Array(K * K), T = TONES.length, tl = TONES.map(lab), used = new Float32Array(T), size = new Float32Array(K), box = new Map();
-    for (let i = 0; i < N; i++) { const a = home[i]; size[a]++; for (let j = off[i]; j < off[i + 1]; j++) { const b = home[nb[j]]; if (b !== a) w[a * K + b] = Math.min(4, (w[a * K + b] || 1.6) + .08); } const t = (X[i] >> 6) + (Y[i] >> 6) * 64; let l = box.get(t); if (!l) box.set(t, l = new Set()); l.add(a); }
+    for (const L of map.era ? [map.own0, home] : [home]) for (let i = 0; i < N; i++) { const a = L[i]; size[a]++; for (let j = off[i]; j < off[i + 1]; j++) { const b = L[nb[j]]; if (b !== a) w[a * K + b] = Math.min(4, (w[a * K + b] || 1.6) + .08); } const t = (X[i] >> 6) + (Y[i] >> 6) * 64; let l = box.get(t); if (!l) box.set(t, l = new Set()); l.add(a); }
     for (const [t, l] of box) for (const d of [0, 1, 64, 65, 63]) for (const b of box.get(t + d) || []) for (const a of l) if (a !== b) { if (!w[a * K + b]) w[a * K + b] = w[b * K + a] = .22; }
-    const like = tl.map(a => tl.map(b => .02 / (gap(a, b) ** 2 + .0009))), next = Array.from({ length: K }, (_, a) => { const l = []; for (let b = 0; b < K; b++) if (w[a * K + b]) l.push(b); return l; }); const hue = this.hue = new Int8Array(K).fill(-1), order = [...Array(K).keys()].sort((a, b) => size[b] - size[a]), first = map.C.map(c => FIRST[c.iso]);
+    const like = tl.map(a => tl.map(b => .02 / (gap(a, b) ** 2 + .0009))), next = Array.from({ length: K }, (_, a) => { const l = []; for (let b = 0; b < K; b++) if (w[a * K + b]) l.push(b); return l; }); const hue = this.hue = new Int8Array(K).fill(-1), order = [...Array(K).keys()].sort((a, b) => size[b] - size[a]), first = map.C.map(c => (map.era ? FIRST39 : FIRST)[c.iso]);
     for (let round = 0; round < 7; round++) for (const a of order) { if (hue[a] >= 0) used[hue[a]] -= Math.sqrt(size[a]); let best = 0, bv = 1e9; for (let t = 0; t < T; t++) { let v = used[t] * .010 + (a * 7 + t * 5) % T * .02 - (first[a] === t ? 40 : 0); for (const b of next[a]) if (hue[b] >= 0) v += w[a * K + b] * like[t][hue[b]]; if (v < bv) { bv = v; best = t; } } hue[a] = best; used[best] += Math.sqrt(size[a]); }
     this.tone = []; for (let k = 0; k < K; k++) { const j = ((k * 37) % 11 - 5) * .009; this.tone[k] = TONES[hue[k]].map(v => Math.round(clamp(v * (1 + j), 0, 255))); }
     this.painted = map; }
@@ -311,7 +311,7 @@ class MapView {
 
   // ---------- following the game ----------
   sync(game) {
-    const now = performance.now(), fresh = this.game !== game || !this.A || this.still, ticked = game.t !== this.tick; if (this.game && this.game.map !== game.map) this.names = null; /* other countries, other names */ this.game = game; const map = game.map, { N } = map; if (this.homes !== map.home) this.raster(map); if (this.painted !== map) this.paint(map);
+    const now = performance.now(), fresh = this.game !== game || !this.A || this.still, ticked = game.t !== this.tick; if (this.game && this.game.map !== game.map) this.names = this._ranks = this._fits = null; /* other countries, other names and cities */ this.game = game; const map = game.map, { N } = map; if (this.homes !== map.home) this.raster(map); if (this.painted !== map) this.paint(map);
     if (!this.A || this.A.length !== N) { this.A = new Uint8Array(N); this.B = new Uint8Array(N); this.S = new Float32Array(N); this.S0 = new Float32Array(N); this.S1 = new Float32Array(N); this.V = new Float32Array(N); this.V1 = new Float32Array(N); this.how = new Uint8Array(N); this.run = []; }
     this.tick = game.t; const { ctl, own, alt, prog, hold } = game, { A, B, S, S1, V, V1, how } = this, home = map.home, turned = []; if (fresh) this.run.length = 0;
     for (let i = 0; i < N; i++) {
@@ -365,7 +365,8 @@ class MapView {
   pick(sx, sy) { const { W, H, cell } = this.map, [x, y] = this.toMap(sx, sy); for (let r = 0; r <= 8 / this.z + 1; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const yy = Math.floor(y + dy); if (yy < 0 || yy >= H) continue; const c = cell[yy * W + (Math.floor(x + dx) % W + W) % W]; if (c) return c - 1; } return -1; }
   near(list, sx, sy, r) { let b = null, bd = r * r; for (const p of list) { const t = p.t, d = Math.min((p.x - sx) ** 2 + (p.y - sy) ** 2, t && Math.abs(t[0] - sx) < t[2] && Math.abs(t[1] - sy) < t[3] ? 80 : 1e9); if (d < bd) { bd = d; b = p; } } return b; }
   zoomAt(sx, sy, f) { const [x, y] = this.toMap(sx, sy); this.goal = null; this.z *= f; this.clampView(); this.x = x - (sx - this.vw / 2) / this.z; this.y = y - (sy - this.vh / 2) / this.z; this.clampView(); this.need = true; }
-  focus(k, z) { if (!this.names) this.labels(); const n = this.names.find(v => v.k === k); if (!n) return; const i = this.inset, w = this.vw - i.l - i.r, h = this.vh - i.t - i.b; this.go(n.x, n.y, Math.min(z || 2.4, Math.max(.5, Math.min(w * .55 / n.w, h * .55 / (n.n / (n.w / 8) * 8 + 8))))); }
+  focus(k, z) { if (!this.names) this.labels(); const n = this.names.find(v => v.k === k && !v.sub); if (!n) return; const i = this.inset, w = this.vw - i.l - i.r, h = this.vh - i.t - i.b, { game } = this, q = game.map.era ? game.home0(k) : -1; if (q >= 0 && game.ctl[q] === k && Math.hypot(game.bend(game.map.X[q] - n.x), game.map.Y[q] - n.y) > 300) return this.go(game.map.X[q], game.map.Y[q], Math.min(z || 2, 2)); // in other times a wide country is shown around its capital
+    this.go(n.x, n.y, Math.min(z || 2.4, Math.max(.5, Math.min(w * .55 / n.w, h * .55 / (n.n / (n.w / 8) * 8 + 8))))); }
   go(x, y, z) { const W = this.map.W, i = this.inset; let gx = x + (i.r - i.l) / 2 / z, dx = gx - this.x; if (dx > W / 2) gx -= W; if (dx < -W / 2) gx += W; this.goal = { x: gx, y: y + (i.b - i.t) / 2 / z, z, x0: this.x, y0: this.y, z0: this.z, t: performance.now() }; if (this.still) this.glide(Infinity); this.need = true; }
   glide(now) { const g = this.goal; if (!g) return; const k = Math.min(1, (now - g.t) / 420), e = 1 - (1 - k) ** 3; this.z = g.z0 * (g.z / g.z0) ** e; const q = Math.abs(g.z - g.z0) < 1e-6 ? e : (1 / this.z - 1 / g.z0) / (1 / g.z - 1 / g.z0); this.x = g.x0 + (g.x - g.x0) * q; this.y = g.y0 + (g.y - g.y0) * q; if (k >= 1) { this.goal = null; this.clampView(); } this.need = true; }
 

@@ -186,6 +186,7 @@ const kind = () => { try { if (navigator.audioSession) navigator.audioSession.ty
 function open() { if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; kind(); z = Math.random() * 2 ** 32 | 0; try { ctx = new A({ latencyHint: 'playback' }); } catch { return; } out = chain(ctx); out.end.gain.value = loud(); }
 function hush(s, sec = .6) { if (!s) return; const t = ctx.currentTime; try { s.tape?.stop(t + sec + .05); } catch {} for (const g of [s.dry, s.wet]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec); } setTimeout(() => { s.dry.disconnect(); s.wet.disconnect(); }, sec * 1000 + 2600); }
 const FROM = window.ANTHEMS || 'anthems/', packed = new Map(), gone = new Map(); // the last recordings, still packed, and those that could not be loaded, with the time
+let age = 0; // the time whose music is played, 0 for today
 let tapes = 0; // recordings that sound at this moment
 function load(f) { // a recording, ready to play. Only one is unpacked at a time, that takes up to 20 MB
   const old = packed.get(f), c = ctx; return (old ? Promise.resolve(old) : fetch(FROM + f + '.mp3').then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.arrayBuffer(); })).then(d => { packed.delete(f); packed.set(f, d); if (packed.size > 4) packed.delete(packed.keys().next().value); return new Promise((ok, no) => c.decodeAudioData(d.slice(0), ok, no)); }); }
@@ -196,8 +197,8 @@ function begin(P) { if (!P) return; const wait = st ? .3 : .08; hush(st); if (P.
   const work = () => { if (st !== mine) return; const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 6) { const j = jobs.shift(); sound(ctx, j.k, j.make); } if (!band && !(jobs[0]?.t < 5)) { band = new Band(mine, P, { war, at: ctx.currentTime + wait }); band.next(); } if (jobs.length) setTimeout(work, 9); }; work(); }
 const songs = l => l.map(k => window.Tunes.SONG(k)).filter(s => s && !(performance.now() - gone.get(s.file) < 60000)); // the anthems of these countries that can be had. One that failed is tried again after a minute
 function pull() { // the anthem of the country, a piece of its own, the anthem again, a guest: from land that was won, else from the neighbourhood. Later the anthem comes back less often
-  if (again) { const P = again; again = null; return P; } const { PIECES, HEAR, NEAR, ALL, SONGS } = window.Tunes, { kind } = set, mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  if (!order.length) { const folk = k => PIECES[k]; if (who === '*') order = mix([...kind === 'folk' ? [] : songs(Object.keys(SONGS)), ...kind === 'anthem' ? [] : ALL.map(folk)]); else {
+  if (again) { const P = again; again = null; return P; } const { PIECES, HEAR, NEAR, ALL, LIST } = window.Tunes, { kind } = set, mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  if (!order.length) { const folk = k => PIECES[k]; if (who === '*') order = mix([...kind === 'folk' ? [] : songs(LIST()), ...kind === 'anthem' ? [] : ALL.map(folk)]); else {
     const own = HEAR(who).map(folk), song = songs([who]), land = Music.guests().filter(k => k !== who), n = round++, won = mix([...kind === 'folk' ? [] : songs(land), ...kind === 'anthem' ? [] : [...new Set(land.map(k => HEAR(k)[0]))].filter(k => !HEAR(who).includes(k)).map(folk)]), near = kind === 'anthem' ? [] : NEAR(who).map(folk), l = won.length ? won : near, guest = l.length ? [won.length ? l[0] : l[n % l.length]] : [];
     order = kind === 'folk' || !song.length ? kind === 'anthem' && song.length + won.length ? [...song, ...guest] : [...own, ...guest] : kind === 'anthem' ? [...song, ...guest] : own.length > 1 ? [...song, own[n % own.length], ...n < 2 ? song : [], ...guest] : [...song, ...own, ...n < 2 ? song : [], ...guest]; } }
   return order.shift(); }
@@ -213,7 +214,7 @@ if (typeof document !== 'undefined') { // a browser lets a page make sound only 
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else wake(); }); }
 const Music = {
   guests: () => [], // the countries whose land you won
-  play(iso) { if (iso === who) return wake(); who = iso; order = []; again = null; round = 0; quiet(.5); wake(); tell(); }, // the music of a country, '*' for a journey round the world
+  play(iso) { const e = window.Tunes.era; if (iso === who && e === age) return wake(); who = iso; age = e; order = []; again = null; round = 0; quiet(.5); wake(); tell(); }, // the music of a country, '*' for a journey round the world
   stop() { who = null; quiet(.8); tell(); },
   war(v) { if (war !== !!v) { war = !!v; if (band) band.war = war; } }, // drums join while you are at war
   get on() { return set.on; }, set on(v) { set.on = !!v; keep(); if (!v) { if (ctx) { out.end.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => { if (!set.on) ctx.suspend(); }, 700); } quiet(.5); order = []; } else { if (ctx) out.end.gain.setTargetAtTime(loud(), ctx.currentTime, .1); wake(); } tell(); },

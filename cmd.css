@@ -31,7 +31,7 @@
 #fronts{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}#fronts.row{flex-direction:row}#fronts.tight{gap:3px}#fronts.tight button{height:35px}#fronts button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:9px;height:36px;min-width:43px;padding:0 10px;border-radius:9px;background:var(--glass);border:1px solid var(--edge);font-size:13px;font-weight:600}#fronts .fl{width:22px;outline:2.5px solid var(--lit);outline-offset:1px}#fronts .pos .fl{outline-color:var(--good)}#fronts .neg .fl{outline-color:var(--hot)}#fronts b{font-weight:600}#fronts .on{border-color:var(--lit)}#fronts .new{border-color:var(--hot);animation:new 1s 6 alternate}@keyframes new{to{background:#a92f13}}
 #cq p .tug{display:block;height:6px;margin:4px 0 1px;max-width:330px}#cq p span b{display:inline;font-size:inherit;font-weight:600}#cq p span b.pos{color:var(--good)}#cq p span b.neg{color:var(--bad)}#cq .acts .x{width:40px;padding:0;flex:none}#cq .acts .x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none;display:block;margin:auto}
 
-#strip.go{padding-right:28px;position:relative}#strip.go::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.75}
+#strip.aside{margin-left:46px}#strip.go{padding-right:28px;position:relative}#strip.go::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.75}
 
 /* attacked, and armies with nothing to do */
 #cmd.raid{border-color:var(--hot)}

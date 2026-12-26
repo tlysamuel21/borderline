@@ -70,7 +70,7 @@ const called = id => { const v = split(id); return v ? v[0] < NT ? T[v[0]].v[v[1
 Object.assign(Sim, { PATHS, KNOW, STEPS, called });
 Object.assign(Game.prototype, {
   knows(k, id) { return !!this.lore && this.lore[k * NW + AT[id]] === 1; },
-  grown(a, w) { return a.lv[w.at[0]] >= (w.late ? Math.max(w.at[1], a.lv0[w.at[0] - NT]) : w.at[1]) + HEAD; }, // would a country of this level know it by itself?
+  grown(a, w) { return !w.off && a.lv[w.at[0]] >= (w.late ? Math.max(w.at[1], a.lv0[w.at[0] - NT]) : w.at[1]) + HEAD; }, // would a country of this level know it by itself?
   recall1() { // who knows what: at the start, after loading, and for the computer's countries again every few months
     const { c, me } = this, X = this.lore ??= new Uint8Array(c.length * NW); for (const a of c) { const o = a.i * NW; if (a.i === me) { a.know ??= KNOW.filter(w => this.grown(a, w)).map(w => w.id); for (let j = 0; j < NW; j++) X[o + j] = a.know.includes(KNOW[j].id) ? 1 : 0; } else for (let j = 0; j < NW; j++) if (!X[o + j] && this.grown(a, KNOW[j])) X[o + j] = 1; a.deep = X[o + AT.pipe] ? 1.33 : 1; } },
 
@@ -87,7 +87,7 @@ Object.assign(Game.prototype, {
   trackOf(id) { const v = split(id); return v ? v[0] : KNOW[AT[id]].at[0]; },
   fancy(a) { // what the researchers do next when the player has not said it: what fits the focus of the country, or more of the same
     const F = Sim.FOCUS && Sim.FOCUS[a.focus], P = F ? F.path : []; let best = null, bv = 0; P.forEach((k, r) => { if (k === 'sea' && !(this.portsOf && this.portsOf(a.i).length)) return; for (const id of PATHS.find(p => p.k === k).ids) { if (this.has(id) || this.before(id).length) continue; const v = [1, .7, .5, .4][r] * (split(id) ? 1 : .85) / this.term(id) ** .7 * (.85 + .3 * this.R()); if (v > bv) { bv = v; best = id; } } }); if (best) return best;
-    const t0 = a.on ?? a.lab ?? 0; for (let n = 0; n < LAB.length; n++) { const t = (t0 + n) % LAB.length, l = FLOOR(a.lv[t]) + 1; if (l <= TOP) return `${t}.${l}`; } const w = KNOW.find(w => !this.has(w.id)); return w ? w.id : null; },
+    const t0 = a.on ?? a.lab ?? 0; for (let n = 0; n < LAB.length; n++) { const t = (t0 + n) % LAB.length, l = FLOOR(a.lv[t]) + 1; if (l <= TOP) return `${t}.${l}`; } const w = KNOW.find(w => !w.off && !this.has(w.id)); return w ? w.id : null; },
   muse(a) { const id = this.fancy(a); a.free = 1; a.quest = id ? [id] : []; if (id) a.lab = a.on = this.trackOf(id); }, // the researchers choose for themselves
   learn(a) { // one tick of research
     if (a.lab !== a.on) { a.quest = []; a.on = a.lab; a.free = 1; } // a game from before the tree: go on with what it was doing

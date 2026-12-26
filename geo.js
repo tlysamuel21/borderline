@@ -3,7 +3,7 @@
 // Without geo.json the game still runs: no resources, no winter, and the simple land types of world.json.
 (function (root) {
 'use strict';
-const Sim = typeof module !== 'undefined' ? require('./sim.js') : root.Sim, { Game, YEAR, clamp } = Sim;
+const Sim = typeof module !== 'undefined' ? require('./sim.js') : root.Sim, { Game, YEAR, CLOCK, clamp } = Sim;
 
 // what a site brings its holder. pay: $B a year for a site of size 3, when the world economy is as big as at the start
 const GOODS = {
@@ -58,17 +58,17 @@ Object.assign(Game.prototype, {
     const S = this.map.geo && this.map.geo.sites; if (!S || k < 0) return NONE; if (this.goodsT === this.t && this.goodsL) return this.goodsL[k];
     const { map, ctl } = this, K = map.K, L = this.goodsL = Array.from({ length: K }, () => ({ fuel: 0, metal: 0, rare: 0, farm: 0, pay: 0, has: {} })), all = {}; this.goodsT = this.t;
     const w0 = this.w0 ??= map.gdpAll = map.C.reduce((a, c) => a + c.gdp, 0), world = this.world || w0; // the world economy at the start and now
-    for (const s of S) { const v = this.share(s), o = L[ctl[s.i]], pay = GOODS[s.k].pay * SIZE[s.v] * world / w0; o.has[s.k] = (o.has[s.k] || 0) + s.v * v; all[s.k] = (all[s.k] || 0) + s.v; o.pay += pay * v; L[map.home[s.i]].pay -= pay; }
+    for (const s of S) { const v = this.share(s), o = L[ctl[s.i]], pay = GOODS[s.k].pay * SIZE[s.v] * world / w0; o.has[s.k] = (o.has[s.k] || 0) + s.v * v; all[s.k] = (all[s.k] || 0) + s.v; o.pay += pay * v; L[(map.ctl0 || map.home)[s.i]].pay -= pay * (map.own0 && map.own0[s.i] !== map.ctl0[s.i] ? .5 : 1); }
     for (let k = 0; k < K; k++) { const o = L[k], part = (this.c ? this.c[k].gdp : map.C[k].gdp) / world + .002; // a big economy needs more of everything for the same effect
       for (const f in NEED) { let a = 0, b = 0; for (const q of NEED[f]) { a += o.has[q] || 0; b += all[q] || 0; } o[f] = b ? Math.min(1, a / b / part) : 0; } if (Math.abs(o.pay) < 1e-9) o.pay = 0; }
     return L[k]; },
   income(k) { const v = this.goods(k).pay; return v < 0 && this.c ? Math.max(v, -.03 * this.c[k].gdp) : v; }, // resources taken or lost since the start, $B a year. What is lost never costs more than 3% of what is left
   fuel(a, n) { return n === 1 || n === 3 || n === 5 ? 1 - MOST.fuel * this.goods(a.i).fuel : 1; }, // running costs of tanks, aircraft and ships
-  ore(a, n) { return n ? 1 - MOST.metal * this.goods(a.i).metal : 1; }, // price of new equipment
-  minds(a) { return 1 + MOST.rare * this.goods(a.i).rare; }, // speed of research
+  ore(a, n) { if (!n) return 1; const o = this.goods(a.i); return (1 - MOST.metal * o.metal) * (CLOCK.era && n < 4 ? 1 - .1 * o.rare : 1); }, // price of new equipment. In 1939 rubber makes tanks, guns and aircraft cheaper
+  minds(a) { return CLOCK.era ? 1 : 1 + MOST.rare * this.goods(a.i).rare; }, // speed of research
   crops(a) { return MOST.farm * this.goods(a.i).farm; }, // extra growth
   // ---------- winter ----------
-  warmth(i, t = this.t) { const m = this.map.geo; if (!m) return 15; return (m.mid[i] - 128) / 3 + (m.amp[i] - 128) / 3 * Math.cos(2 * Math.PI * (t / YEAR - .55)); }, // usual temperature of a cell on this date, in degrees C
+  warmth(i, t = this.t) { const m = this.map.geo; if (!m) return 15; return (m.mid[i] - 128) / 3 + (m.amp[i] - 128) / 3 * Math.cos(2 * Math.PI * ((CLOCK.turn || 0) + t / YEAR * CLOCK.slow - .55)); }, // usual temperature of a cell on this date, in degrees C
   chill(i, t) { return clamp((1 - this.warmth(i, t)) / 19, 0, 1); } // 0 no winter .. 1 deep winter: snow at 1 degree, the worst at -18 (Moscow in January .6, Berlin .1, Yakutsk 1)
 });
 if (typeof module !== 'undefined') module.exports = Sim;

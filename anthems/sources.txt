@@ -377,3 +377,16 @@ ZMB.mp3  Stand and Sing of Zambia, Proud and Free
     https://nationalanthems.info/zm.htm  (music file by Codie Pereira)
 ZWE.mp3  Simudzai Mureza weZimbabwe (Blessed Be the Land of Zimbabwe)
     https://nationalanthems.info/zw.htm  (music file by Keith Terrett)
+
+
+Recordings that only the start in 1939 uses
+
+ITA39.mp3  Marcia Reale (Royal March), the anthem of Italy until 1946. Arthur Pryor's Band, Victor Talking Machine Company, recorded on 13 December 1918.
+    https://archive.org/details/loc-jukebox-119567-royal-italian-march  (from the National Jukebox of the Library of Congress; the protection of recordings
+    published before 1923 has ended, and the tune is by Giuseppe Gabetti, 1796 to 1862). For the game the noise was reduced, and it ends earlier.
+NPL39.mp3  Shreeman Gambhir (Our Illustrious King), the royal anthem of Nepal until 2006. United States Navy Band.
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Removed/Nepal%20(2000).mp3
+SVK39.mp3  Hej, Slovaci (Hey, Slovaks), the anthem of Slovakia from 1939 to 1945, later under the name Hej, Slaveni that of Yugoslavia. United States Navy Band.
+    https://archive.org/download/us-navy-band-national-anthems-public-domain/Removed/Yugoslavia%20(2000).mp3
+SUN.mp3  Internatsional (The Internationale), the anthem of the Soviet Union until March 1944. The tune is by Pierre De Geyter (1848 to 1932). Arranged and
+    made for this game with the instruments of the FluidR3 sound font by Frank Wen (MIT licence).
