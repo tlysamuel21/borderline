@@ -15,7 +15,7 @@
 // What others may ask: force(cell, k) = [friends, enemies] around a cell, fed(a), eta(a), route(id, to), plan(a, cell), zone(cell), crow(cell, cell) km, seat(k), order0(k), lines = enemy cells along each front
 (function (root) {
 'use strict';
-const Sim = typeof module !== 'undefined' ? require('./sim.js') : root.Sim, { Game, T, NT, LANDS, GOVS, LOG, Q, clamp, sum } = Sim;
+const Sim = typeof module !== 'undefined' ? require('./sim.js') : root.Sim, { Game, T, NT, LANDS, GOVS, LOG, Q, QI, clamp, sum } = Sim;
 const NONE = 255, IDLE = 254, TANK = 1, AIR = 3, GUARD = 4, SHIP = 5, DRONE = 6;
 const FRONT = .064, // how fast the share of a cell follows the strength there, per tick
   PASS = .68,      // the part of its share that a cell hands on to the cell behind it
@@ -41,7 +41,7 @@ const SUM = new Float64Array(2 * NT), BIN = 52; // the search for supply roads g
 const blank = () => { // every army has the same fields in the same order from the start, also those that only fleets or a few armies use, and broken numbers where numbers will be broken: that is much quicker for the browser
   const a = { id: 0, k: 0, f: 0, n: '', i: 0, s: -1, x: .5, y: .5, px: .5, py: .5, u: null, q: null, org: .5, sup: .5, dig: .5, o: null, path: null, go: .5, auto: true, hit: 0, foes: null, gone: false, goal: -1, since: 0, wait: 0, shun: -1, shunT: 0, redo: 0, pass: false, ferried: 0, mil: 0, calm: 0, road: 58.5,
     A: null, D: null, W: null, P: .5, R: .5, e: .5, ram: .5, air: .5, guard: .5, E: .5, fly: .5, fw: null, att: false, r: .5, edge: .5, job: null, food: .5, foodT: -99,
-    share: undefined, trip: undefined, at: undefined, was: undefined, shore0: undefined, way: undefined, mask: undefined, port: undefined, to: undefined, far: undefined, mine: undefined, sight: undefined, near0: undefined, fire: undefined, lame: undefined, hot: undefined, bar: undefined, met: undefined };
+    share: undefined, trip: undefined, at: undefined, was: undefined, shore0: undefined, way: undefined, mask: undefined, port: undefined, to: undefined, far: undefined, mine: undefined, sight: undefined, near0: undefined, fire: undefined, lame: undefined, hot: undefined, bar: undefined, met: undefined, raid: undefined, thin: undefined };
   a.org = a.sup = 1; a.go = a.P = a.R = a.ram = a.air = a.guard = a.E = a.fly = a.r = a.edge = 0; return a; };
 const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const some = p => !!p && p.length > 0, HAUL = c => 1250 + 380 * c.lv[LOG]; // how far supplies reach, in km of good road
@@ -94,7 +94,7 @@ Object.assign(Game.prototype, {
     const { X, Y } = this.map, f = x && x.f ? 1 : 0, no = this.c[k].made ??= [0, 0];
     const a = Object.assign(blank(), { id: this.nextArmy++, k, f, n: ORD(++no[f]) + (f ? ' Fleet' : ' Army'), i, x: X[i], y: Y[i], px: X[i], py: Y[i], u: Array.from(u), q: Array.from(q), o: { k: 'hold' }, auto: k !== this.me }, x);
     this.armies.push(a); this.host[k].push(a); return this.arm(a); },
-  pool(a, n, q, lv) { a.q[n] = (a.q[n] * a.u[n] + lv * q) / Math.max(1e-9, a.u[n] + q); a.u[n] += q; }, // more troops of one kind
+  pool(a, n, q, lv) { const u = a.u[n]; if (u + q > 1e-9) a.q[n] = u < 1e-9 ? lv : a.q[n] === lv ? lv : QI((u * Q(a.q[n]) + q * Q(lv)) / (u + q)); a.u[n] += q; }, // more troops of one kind
   join(a, n, q, lv) { this.pool(a, n, q, lv); },
   arm(a) { // its strength in the open, in rough land and in cities: A attack, D defence, W the part of the attack that flies, ram the part of tanks in the open
     const m = GOVS[this.c[a.k].gov].mil, A = a.A ??= [0, 0, 0], D = a.D ??= [0, 0, 0], F = a.W ??= [0, 0, 0]; A[0] = A[1] = A[2] = D[0] = D[1] = D[2] = F[0] = F[1] = F[2] = 0; a.air = a.guard = 0; let tank = 0;
@@ -104,7 +104,7 @@ Object.assign(Game.prototype, {
     let v = 90; for (let n = 0; n < NT; n++) if (RUN[n] && a.u[n] * Q(a.q[n]) * m * (T[n].atk[0] + T[n].def[0]) > .32 * a.P) v = Math.min(v, RUN[n] + 4 * (a.q[n] - 3)); a.road = v; return this.edge0(a); },
   edge0(a) { a.e = (.35 + .65 * a.org) * (.4 + .6 * a.sup) * (a.k === this.me ? this.grade.might : 1); if (this.camps && !a.f && this.ctl[a.i] === a.k) a.e *= 1 + this.camps[a.i]; return a; }, // how much of its strength it can use: tired or hungry troops fight badly
   tot(k) { // a country's totals are always the sum of its armies
-    const { u, q } = this.c[k]; SUM.fill(0); for (const a of this.host[k]) if (!a.gone) for (let n = 0; n < NT; n++) { const v = a.u[n]; if (v) { SUM[n] += v; SUM[n + NT] += v * a.q[n]; } } for (let n = 0; n < NT; n++) { u[n] = SUM[n]; if (u[n] > 1e-6) q[n] = SUM[n + NT] / u[n]; } },
+    const { u, q } = this.c[k]; SUM.fill(0); for (const a of this.host[k]) if (!a.gone) for (let n = 0; n < NT; n++) { const v = a.u[n]; if (v) { SUM[n] += v; SUM[n + NT] += v * Q(a.q[n]); } } for (let n = 0; n < NT; n++) { u[n] = SUM[n]; if (u[n] > 1e-6) q[n] = QI(SUM[n + NT] / u[n]); } },
   count(few) { // add up every country from its armies. few: countries at peace only every fourth tick, unless troops wear down on foreign land
     const H = this.host ??= this.c.map(() => []), away = new Uint8Array(H.length); let out = false; for (const l of H) l.length = 0; for (const a of this.armies) if (a.gone) out = true; else { H[a.k].push(a); if (a.s < 0 && this.own[a.i] !== a.k) away[a.k] = 1; } if (out) this.armies = this.armies.filter(a => !a.gone);
     for (let k = 0; k < H.length; k++) if (!few || k === this.me || (k + this.t) % 4 === 0 || this.c[k].enemies.length || away[k]) this.tot(k); },
@@ -226,10 +226,10 @@ Object.assign(Game.prototype, {
 
   // ---- one step of the war ----
   battle() {
-    const live = this.live ??= [], { t } = this; live.length = 0; this.looks = 0; this.net ??= new Float32Array(this.map.N); if (this.haul?.b >= 0 || t % 10 === 1) this.feed(this.map.N >> 2); if (t % 6 === 3 || !this.lines || this.rescan) this.scan(); if (t % 5 === 0) this.stray(); if (t % 5 === 2) this.bands();
+    const live = this.live ??= [], { t } = this; live.length = 0; this.looks = 0; this.net ??= new Float32Array(this.map.N); if (this.haul?.b >= 0 || t % 10 === 1) this.feed(this.map.N >> 2); if (t % 6 === 3 || !this.lines || this.rescan) this.scan(); if (t % 5 === 0) this.stray(); this.audit('other'); if (t % 5 === 2) { this.bands(); this.audit('band'); }
     for (const a of this.armies) { a.px = a.x; a.py = a.y; a.hit = 0; a.foes = null; if (a.gone) continue; if ((t + a.id) % 8 === 0) this.arm(a); if (a.f || a.s >= 0) continue; if (this.c[a.k].enemies.length || some(a.path)) { live.push(a); continue; }
       a.org = Math.min(1, a.org + .03); a.sup = Math.min(1, a.sup + .04); a.dig = Math.min(1, a.dig + .02); if (a.o.k !== 'hold' && a.o.k !== 'police') a.o = { k: 'hold' }; }
-    this.wane(); for (const a of live) this.march(a); this.fight(live); let n = 0; for (const a of live) if (!a.gone && a.s < 0) live[n++] = a; live.length = n; this.press(live); this.rest(live); },
+    this.wane(); for (const a of live) this.march(a); this.fight(live); let n = 0; for (const a of live) if (!a.gone && a.s < 0) live[n++] = a; live.length = n; this.press(live); this.audit('fight'); this.rest(live); this.audit('food'); },
   pace(a) { return (a.road + 9 * (this.c[a.k].lv[LOG] - 3)) * (.55 + .45 * a.org) * (.5 + .5 * a.sup) * (a.o.k === 'flee' ? 1.35 : 1) * (this.chill ? 1 - .35 * this.chill(a.i) : 1); }, // km in one tick on good roads
   march(a) {
     const { K, land, nb, off, X, Y, W, bank } = this.map, { ctl, war, ally, prog, alt, t } = this, k = a.k, o = k * K, ours = h => h === k || ally[o + h] > 0, L = this.hops(), run = a.o.k === 'flee';
@@ -280,7 +280,7 @@ Object.assign(Game.prototype, {
         b.E += hit * b.P * w / s * (a.att || b.att ? w : .25 * w) / wall; a.fly += cover * w; } }
     for (const a of live) if (a.foes) { let sur = 1; if (a.foes.length > 1) { let x = 0, y = 0, s = 1e-9; const c = Math.cos(lat[a.i] * Math.PI / 180); for (const b of a.foes) { const ex = this.bend(b.x - a.x) * c, ey = b.y - a.y, d = Math.hypot(ex, ey) || 1, w = b.P * b.e; x += ex / d * w; y += ey / d * w; s += w; } sur = 1 + .6 * (1 - Math.hypot(x, y) / s); } // attacked from several sides
       const r = a.r = Math.min(4, a.E * sur / Math.max(.05, a.P * a.e)) * this.rules.war ** .5 * (a.o.k === 'flee' ? .5 : 1) * (a.k === this.me ? this.tough() * (a.auto && this.c[a.k].stance === 'hold' ? .85 : 1) : 1);
-      this.hurt(a, BLOOD * r); if (a.att && a.u[AIR]) a.u[AIR] *= 1 - Math.min(.06, BLOOD * 1.6 * a.fly / a.foes.length); a.org = Math.max(0, a.org - NERVE * r); a.sup = Math.max(0, a.sup - .008); a.hit = 1; if (this.R() < .25) this.fx.push({ k: 'hit', i: a.i, t }); }
+      this.hurt(a, BLOOD * r); if (a.att && a.u[AIR]) a.u[AIR] *= 1 - Math.min(.06, BLOOD * 1.6 * a.fly / a.foes.length); a.org = Math.max(0, a.org - NERVE * r); a.sup = Math.max(0, a.sup - .008); a.hit = 1; if (this.R() < .6) this.fx.push({ k: 'hit', i: a.i, t }); }
     for (const a of live) if (a.foes) { let s = 0; for (const b of a.foes) s += b.r; s /= a.foes.length; a.edge = (s - a.r) / (s + a.r + 1e-9); // -1 losing to 1 winning
       if (a.org < BREAK && (a.o.k !== 'flee' || !some(a.path)) && ((t + a.id) % 3 === 0 || a.org < .04)) this.flee(a); } },
   refuge(a, want = 380) { // the way to a safe city behind the lines, some way off and out of the enemy's reach, or null
@@ -319,7 +319,8 @@ Object.assign(Game.prototype, {
   rest(live) { // supply, readiness and wear. Nobody gets ready again while troops from the sea storm the beach in front of him (raid: the last tick of that)
     const { ctl, own } = this; for (const a of live) { if (a.gone) continue; const h = ctl[a.i], still = !some(a.path), safe = own[a.i] === h && this.side(a.k, h); a.sup = clamp(a.sup + clamp(this.fed(a) - a.sup, -.033, .045), 0, 1); const top = .5 + .5 * a.sup;
       if (!a.foes && !(this.t - a.raid < 2)) { if (a.org < top) a.org = Math.min(top, a.org + (.009 + (still ? .011 : 0) + (safe ? .005 : 0)) * (.3 + .7 * a.sup) * (still && (a.o.k === 'rest' || a.o.k === 'flee') ? 1.4 : 1)); else a.org = Math.max(top, a.org - .008); }
-      if (a.sup < .15) { a.org = Math.max(0, a.org - .03); this.hurt(a, .004); if (a.org < .05 && !a.foes) this.flee(a); } else if (!safe) this.hurt(a, .0004); // starving, or just far from home
+      if (a.sup < .15) { a.org = Math.max(0, a.org - .03); this.hurt(a, .004); if (a.k === this.me && !(this.t - a.thin < 120)) { a.thin = this.t; this.say(`Your ${a.n} gets no supplies and loses soldiers. Bring it back toward your cities.`, 'bad', a.k, a.i); } if (a.org < .05 && !a.foes) this.flee(a); } // starving
+      else if (!safe && a.k !== this.me) this.hurt(a, .0004); // the computer's troops also grow fewer just from being far from home, and it buys new ones. The player's do not
       const b = a.o.then ?? -1, on = b >= 0 && this.war[a.k * this.map.K + b] > 0;
       if (still && a.o.k === 'flee' && a.org > .55) { a.o = on ? { k: 'rest', i: a.i, then: b } : { k: 'hold' }; if (a.k === this.me && !on) this.say(`Your ${a.n} has rested and is ready again.`, 'good', a.k, a.i); }
       else if (still && a.o.k === 'rest' && (on ? a.org > Math.min(.85, top - .03) && a.sup > .3 : a.org > .97 && a.sup > .6)) { a.o = { k: 'hold' }; if (on) this.say(this.field(a.k) < this.field(b) || this.tell(a, 'take', { b }) ? `Your ${a.n} has rested and is ready again.` : `Your ${a.n} has rested and attacks ${this.c[b].name} again.`, 'good', a.k, a.i); }

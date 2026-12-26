@@ -197,7 +197,7 @@ Object.assign(Game.prototype, {
 
   // ---- fleets ----
   launch(a, q, lv) { // new warships join the fleet in port, or form a new one
-    const k = a.i, p = this.map.sea && this.yard(k); if (!p || !(q > 0)) return false; const f = this.host[k].find(x => x.f && !x.gone && x.port === p.id && x.o.k !== 'flee'); if (f) { f.q[SHIP] = (f.q[SHIP] * f.u[SHIP] + lv * q) / (f.u[SHIP] + q); f.u[SHIP] += q; this.arm(f); } else { const u = new Array(NT).fill(0), v = a.lv.slice(0, NT); u[SHIP] = q; v[SHIP] = lv; this.fleet(k, p, u, v); } a.u[SHIP] += q; return true; },
+    const k = a.i, p = this.map.sea && this.yard(k); if (!p || !(q > 0)) return false; const f = this.host[k].find(x => x.f && !x.gone && x.port === p.id && x.o.k !== 'flee'); if (f) { this.pool(f, SHIP, q, lv); this.arm(f); } else { const u = new Array(NT).fill(0), v = a.lv.slice(0, NT); u[SHIP] = q; v[SHIP] = lv; this.fleet(k, p, u, v); } this.tot(k); return true; },
   fleet(k, p, u, q) { return this.raise(k, p.i, u, q, { f: 1, s: p.s, x: p.bx, y: p.by, px: p.bx, py: p.by, port: p.id, dig: 0 }); },
   fleets0() { // the fleets at the start: at naval bases, far from each other
     const U = this.c.map(() => 0), V = this.c.map(() => null); for (const a of this.armies) if (a.f) { U[a.k] += a.u[SHIP]; V[a.k] = a.q; a.gone = true; } for (const a of this.c) { const k = a.i, n = U[k]; if (!V[k]) continue; const l = this.portsOf(k), at = []; a.made[1] = 0; if (!l.length) continue;
