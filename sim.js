@@ -5,6 +5,7 @@
 // Armies live in war.js, ships, ports and trade in sea.js, the computer's generals in gen.js. They add their methods to Game.
 (function (root) {
 'use strict';
+const Sim = {}; // everything the rules files share. The other files add to it
 
 const YEAR = 120;             // ticks in a year, 3 days each
 const START = Date.UTC(2027, 0, 1);
@@ -40,7 +41,7 @@ const DRAFT = [{ name: 'Volunteers', cap: .012, growth: 0, stab: 0, text: 'Up to
 const BUILD = [
   { k: 'factory', name: 'Industrial zone', text: 'City economy +12%', max: 3 }, { k: 'uni', name: 'University', text: 'Research 5% faster', max: 3 },
   { k: 'fort', name: 'Fortifications', text: 'Nearby defense +30%', max: 3 }, { k: 'base', name: 'Military base', text: 'Nearby armies +12%, longer landings', max: 3 },
-  { k: 'port', name: 'Port', text: 'More sea trade, ships repaired faster', max: 3 }];
+  { k: 'port', name: 'Port', text: 'More sea trade, ships repaired faster', max: 3 }, { k: 'self', name: 'Speciality', text: 'What the city is known for', max: 3 }]; // the last one has a name of its own in every kind of city: title() in eco.js
 // kinds of land: how slowly armies move there, how much it helps the defender, and which column of atk and def counts
 const LANDS = [
   { k: 'plain', name: 'Plains', move: 1, def: 1, z: 0 }, { k: 'mount', name: 'Mountains', move: 2.3, def: 1.45, z: 1 }, { k: 'desert', name: 'Desert', move: 1.3, def: .95, z: 0 }, { k: 'forest', name: 'Forest', move: 1.4, def: 1.2, z: 0 },
@@ -240,7 +241,7 @@ function today(map, v = FACTS) { // kept when the map is complete: while the pag
   for (const f in TODAY) for (const x of TODAY[f].split(',')) { const [iso, v] = x.split(' '), c = by.get(iso); if (c && v) c[f] = +v; }
   for (const c of C) c.lead = Math.max(c.lead, c.lean || 0); // led by a player no country grows slower than it did in world.json
   for (const f of ['pop', 'gdp']) r[f] = C.map((c, k) => c[f] / map.C[k][f]);
-  let m = { ...map, C, pop: map.pop.map((v, i) => v * r.pop[map.home[i]]), gdp0: map.gdp0.map((v, i) => v * r.gdp[map.home[i]]), cities: map.cities.map(q => ({ ...q, g0: q.g0 * r.gdp[q.k] })), of: map, days: undefined, km2: undefined, slope: undefined }; // of: the map it was made from, so that nothing is added twice
+  let m = { ...map, C, pop: map.pop.map((v, i) => v * r.pop[map.home[i]]), gdp0: map.gdp0.map((v, i) => v * r.gdp[map.home[i]]), cities: map.cities.map(q => ({ ...q, g0: q.g0 * r.gdp[q.k] })), of: map, days: undefined, km2: undefined, slope: undefined, fields: undefined }; // of: the map it was made from, so that nothing is added twice
   if (v > 1 && map.N === HONG.cells) m = hongkong(m, map); if (map.sea) (map.days ??= [])[v] = m; return m;
 }
 // Hong Kong is too small for world.json: there it lies in cell i, which belongs to China and also holds Shenzhen and Zhuhai. As a country it is the last one in the list, and only new games have it.
@@ -263,8 +264,8 @@ const UNIONS = [['North American Union', 'USA', 'USA CAN MEX', 'USA'], ['Latin U
   ['Pacific Pact', 'JPN', 'JPN KOR TWN AUS NZL PNG FJI SLB VUT WSM KIR MHL ISR', 'JPN'], ['ASEAN', 'IDN', 'IDN MYS SGP THA VNM PHL MMR KHM LAO BRN TLS', 'IDN']];
 function derive(map, mode) {
   if (mode === 'equal') {
-    const K = map.K, g = 600, p = 40, s = map.C.map(c => [p / c.pop, g / c.gdp]);
-    return { ...map, C: map.C.map(c => ({ ...c, pop: p, gdp: g, men: 120, spend: 15, kit: [400, 800, 150, 40, 10], lv: 4, nukes: 0, lean: 0, lead: 0 })), pop: map.pop.map((v, i) => v * s[map.home[i]][0]), gdp0: map.gdp0.map((v, i) => v * s[map.home[i]][1]), cities: map.cities.map(q => ({ ...q, p: q.p * s[q.k][0], g0: q.g0 * s[q.k][1] })) };
+    const fields = Sim.level4?.(map), K = map.K, g = 600, p = 40, s = map.C.map(c => [p / c.pop, g / c.gdp]);
+    return { ...map, fields, C: map.C.map(c => ({ ...c, pop: p, gdp: g, men: 120, spend: 15, kit: [400, 800, 150, 40, 10], lv: 4, nukes: 0, lean: 0, lead: 0 })), pop: map.pop.map((v, i) => v * s[map.home[i]][0]), gdp0: map.gdp0.map((v, i) => v * s[map.home[i]][1]), cities: map.cities.map(q => ({ ...q, p: q.p * s[q.k][0], g0: q.g0 * s[q.k][1] })) };
   }
   if (mode !== 'blocs') return map;
   const reg = { Europe: 2, 'South America': 1, 'North America': 1, Oceania: 12, Asia: 13 }, to = map.C.map(c => { let u = UNIONS.findIndex(q => q[2].split(' ').includes(c.iso)); if (u >= 0) return u; if (c.cont === 'Africa') return /Western/.test(c.reg) || /CMR TCD GAB GNQ STP/.test(c.iso) && c.iso.length === 3 && 'CMR TCD GAB GNQ STP'.includes(c.iso) ? 6 : /Eastern|Middle/.test(c.reg) && !'AGO ZMB ZWE MOZ MWI COD COG MDG MUS'.includes(c.iso) ? 7 : 8; if (c.iso === 'CYP') return 2; return reg[c.cont] ?? 12; });
@@ -286,10 +287,10 @@ const the = t => t.replace(ARTICLE, (all, has, n, at) => has ? all : (/(^|[.!?])
 //   fire  how eager all countries are to arm and to fight      wit  how well their generals lead, 0 to 2       wave  size of the attacks under siege       goal  size of the task in a golden age
 //   mercy when he has lost this share of his people, his enemies go home. 0 = never      win  the share of the world economy that wins the game
 const LEVELS = [
-  { v: .6, name: 'Easy', might: 1.5, loss: .6, ease: 4, give: .35, eye: 0, pals: 0, far: 0, aid: 1.1, cross: .35, grow: .015, cheap: .65, mind: 1.6, rise: .25, tire: .4, fire: .5, wit: 0, wave: .5, goal: .88, mercy: .2, win: 1 / 3 },
-  { v: 1, name: 'Normal', might: 1.2, loss: .75, ease: 2.6, give: .45, eye: .35, pals: .8, far: .1, aid: 1, cross: .6, grow: .007, cheap: .8, mind: 1.3, rise: .55, tire: .7, fire: .9, wit: 1, wave: .85, goal: .92, mercy: 0, win: .5 },
-  { v: 1.3, name: 'Hard', might: 1, loss: .9, ease: 1.7, give: .58, eye: 1.2, pals: 1, far: 1, aid: .9, cross: 1, grow: 0, cheap: 1, mind: 1, rise: 1, tire: 1, fire: 1.2, wit: 2, wave: 1.1, goal: 1, mercy: 0, win: .5 },
-  { v: 1.7, name: 'Very hard', might: 1, loss: 1.35, ease: 1.3, give: .7, eye: 1.7, pals: 1.08, far: 1, aid: .6, cross: 1.2, grow: -.002, cheap: 1.1, mind: .9, rise: 1.15, tire: 1.15, fire: 1.7, wit: 2, wave: 1.7, goal: 1.06, mercy: 0, win: .5 }];
+  { v: .6, name: 'Easy', might: 1.5, loss: .6, ease: 4, give: .35, eye: 0, pals: 0, far: 0, aid: 1.1, cross: .35, grow: .015, cheap: .65, mind: 1.6, rise: .25, tire: .4, fire: .5, wit: 0, wave: .5, goal: .94, mercy: .2, win: 1 / 3 },
+  { v: 1, name: 'Normal', might: 1.2, loss: .75, ease: 2.6, give: .45, eye: .35, pals: .8, far: .1, aid: 1, cross: .6, grow: .007, cheap: .8, mind: 1.3, rise: .55, tire: .7, fire: .9, wit: 1, wave: .85, goal: .98, mercy: 0, win: .5 },
+  { v: 1.3, name: 'Hard', might: 1, loss: .9, ease: 1.7, give: .58, eye: 1.2, pals: 1, far: 1, aid: .9, cross: 1, grow: 0, cheap: 1, mind: 1, rise: 1, tire: 1, fire: 1.2, wit: 2, wave: 1.1, goal: 1.03, mercy: 0, win: .5 },
+  { v: 1.7, name: 'Very hard', might: 1, loss: 1.35, ease: 1.3, give: .7, eye: 1.7, pals: 1.08, far: 1, aid: .6, cross: 1.2, grow: -.002, cheap: 1.1, mind: .9, rise: 1.15, tire: 1.15, fire: 1.7, wit: 2, wave: 1.7, goal: 1.08, mercy: 0, win: .5 }];
 const graded = v => LEVELS.reduce((a, b) => Math.abs(b.v - v) < Math.abs(a.v - v) ? b : a); // older games kept other numbers: the closest row
 const purpose = (mode, win) => MODES[mode].goal.replace('half', win < .5 ? 'a third' : 'half'); // the goal of a mode in words. win: what Game.want says
 
@@ -311,20 +312,20 @@ const unpacked = (s, map) => { const { N, K, home } = map, G = guesses(map), o =
 
 class Game {
   constructor(base, opt) {
-    opt = { ...opt, facts: opt.facts ?? (base.sea ? FACTS : 0), giant: opt.giant ?? 1 }; const map = derive(opt.facts ? today(base, opt.facts) : base, opt.mode); this.map = map; this.opt = opt; this.grade = graded(opt.level ?? 1); const { N, K, C } = map, M = this.mode = MODES[opt.mode] || MODES.conquest;
-    this.R = rng(opt.seed || 1); this.t = 0; this.me = opt.me; this.over = null; this.log = []; this.asks = []; this.pacts = {}; this.fx = []; this.caps = {}; this.rules = { events: 1, war: 1, rise: 1, grow: 1, ...opt.rules }; this.slump = 0; this.dip = null;
+    opt = { ...opt, facts: opt.facts ?? (base.sea ? FACTS : 0), giant: opt.giant ?? 1 }; const land = opt.facts ? today(base, opt.facts) : base; if (base.sea) Sim.fields?.(land); const map = derive(land, opt.mode); this.map = map; this.opt = opt; this.grade = graded(opt.level ?? 1); const { N, K, C } = map, M = this.mode = MODES[opt.mode] || MODES.conquest;
+    this.R = rng(opt.seed || 1); this.t = 0; this.me = opt.me; this.over = null; this.log = []; this.asks = []; this.pacts = {}; this.fx = []; this.caps = {}; this.rules = { events: 1, war: 1, rise: 1, grow: 1, ...opt.rules }; this.slump = 0; this.dip = null; this.price0 = null;
     this.own = Uint8Array.from(map.home); this.ctl = Uint8Array.from(map.home);
     this.hold = new Float32Array(N).fill(1); this.gdp = Float32Array.from(map.gdp0); this.pop = Float32Array.from(map.pop);
     // what the steps of a tick keep for the next one. All named here, because the browser throws away its fast code whenever the game gets a new field
     this.yards = this.staff = this.live = this.looks = this.net = this.haul = this.cut0 = this.lines = this.gate = this.grip = this.doom = this.men0 = this.vis0 = this.visN = this.box = this.contest = this.lean = this.helm = this.line0 = this.asked = this.ops = this.book = this.bars = this.sea0 = this.gaps = undefined;
-    this.keys0 = this.quays = this.press1 = this.press2 = this.tide = this.pw = this.calmSea = this.byCell = this.shutAny = this.sum1 = this.sum2 = this.watchN = this.watchS = this.rough = this.waves = this.gapTo = this.past = this.busyK = this.rim = this.rims = this.rimT = this.news = this.sailed = undefined;
+    this.keys0 = this.quays = this.press1 = this.press2 = this.tide = this.pw = this.calmSea = this.byCell = this.shutAny = this.sum1 = this.sum2 = this.watchN = this.watchS = this.rough = this.waves = this.gapTo = this.past = this.busyK = this.rim = this.rims = this.rimT = this.news = this.sailed = this.guild = this.mart = this.lore = this.cutoff = undefined;
     this.dirty = true; const KK = K * K;
     this.rel = new Float32Array(KK); this.base = new Float32Array(KK);
     this.war = new Int32Array(KK); this.ally = new Uint8Array(KK); this.sanc = new Uint8Array(KK);
     this.front = new Uint16Array(KK); this.touch = new Uint8Array(KK);
     this.took = new Float32Array(KK); // population a holds of b's land
     this.prog = new Float32Array(N); this.alt = new Uint8Array(N).fill(255); this.armies = []; this.nextArmy = 1; this.rally = -1;
-    this.lvl = map.cities.map(q => [0, 0, q.cap ? 1 : 0, 0, 0]); this.jobs = []; this.deeds = []; this.diary = []; this.diary0 = 0; this.forts(); // deeds: who attacked whom lately, [tick, attacker, victim]. The neighbors remember
+    this.lvl = map.cities.map(q => [0, 0, q.cap ? 1 : 0, 0, 0, 0]); this.lvl0 = this.lvl; this.jobs = []; this.deeds = []; this.diary = []; this.diary0 = 0; this.forts(); // deeds: who attacked whom lately, [tick, attacker, victim]. The neighbors remember
     const ix = {}; C.forEach((c, i) => ix[c.iso] = i); this.ix = ix; const dr = Object.fromEntries(DRONES.split(',').map(x => x.split(' ')));
     const free = opt.mode === 'equal';
     this.c = C.map((c, i) => {
@@ -334,9 +335,9 @@ class Game {
       const levels = [...T.map((_, n) => clamp(lv + j() - (n === 6 && !dr[c.iso] ? .7 : 0), 1, 5.95)), ...[0, 1, 2, 3].map(() => clamp(free ? 4 : 1.8 + 3 * rich + j(), 1, 5.6))];
       const a = { i, name: c.name, alive: true, fallen: false, u, q: levels.slice(0, NT).map(v => Math.max(1, v - .25)), lv: levels, lab: 0, nukes: c.nukes || 0, draft: c.men / c.pop / 1000 > .04 ? 2 : c.men / c.pop / 1000 > .0118 ? 1 : 0,
         res: Math.round(clamp(.006 + .02 * rich, .006, .028) * 400) / 400, occ: 0, sn: Math.round((.10 + .15 * Math.min(1, rich)) * 200) / 200, trade: 'open', gov: 'democracy', stab: 72 + j() * 8, growth: 0, infl: 30, bold: this.R() ** 1.5, weary: 0, aggr: 0, gdp: c.gdp, pop: c.pop, g0: c.gdp, cells: 0, enemies: [], hist: [], lastWar: -999, kc: 1, auto: false, lord: -1, stance: 'push', lean: i === this.me ? this.spur(i) : (c.lean || 0) / 100,
-        like: undefined, levy: 0, levyT: -99, parts: undefined, popG: undefined, ext: undefined, need: undefined, pace: undefined, mood: undefined, aim: undefined, uni: undefined, labRate: undefined, afloat: undefined, plan: undefined, want: undefined, shock: undefined, nuked: undefined, quiet: undefined, risen: undefined, warned: undefined, broke: undefined }; // all fields from the start: see blank in war.js
+        like: undefined, levy: 0, levyT: -99, parts: undefined, popG: undefined, ext: undefined, need: undefined, pace: undefined, mood: undefined, aim: undefined, uni: undefined, labRate: undefined, afloat: undefined, plan: undefined, want: undefined, hoard: undefined, lack: undefined, fill: undefined, told: undefined, focus: undefined, purse: undefined, did: undefined, know: undefined, quest: undefined, part: undefined, on: undefined, free: undefined, deep: undefined, shock: undefined, nuked: undefined, quiet: undefined, risen: undefined, warned: undefined, broke: undefined }; // all fields from the start: see blank in war.js
       a.kc = clamp(spend * .78 / Math.max(1e-6, this.upkeep(a)), .12, 2.6); a.mil = a.mil0 = this.upkeep(a) / .78 / c.gdp; if (free) a.mil0 *= .6 + 1.1 * a.bold; a.serv = a.sn; a.lv0 = levels.slice(NT);
-      a.tax = a.tax0 = Math.ceil(clamp(a.serv + a.res + this.upkeep(a) / c.gdp + .004, .08, .6) * 200) / 200; a.cash = c.gdp * .008; a.mix = T.map((t, n) => Math.max(u[n] * t.cost, n === 0 ? .01 : 0)); a.mix[6] += a.mix[0] * .3; if (!u[5]) a.mix[5] = 0;
+      a.drill = 0; a.tax = a.tax0 = Math.ceil(clamp(a.serv + a.res + this.upkeep(a) / c.gdp + .004, .08, .6) * 200) / 200; a.cash = c.gdp * .008; a.mix = T.map((t, n) => Math.max(u[n] * t.cost, n === 0 ? .01 : 0)); a.mix[6] += a.mix[0] * .3; if (!u[5]) a.mix[5] = 0;
       return a;
     });
     for (const k of ['CHN', 'PRK', 'CUB', 'VNM', 'LAO']) if (ix[k] != null) this.c[ix[k]].gov = 'planned';
@@ -356,7 +357,7 @@ class Game {
     }
     this.tally();
     if (opt.mode === 'siege' && this.me >= 0) for (let b = 0; b < K; b++) if (b !== this.me) this.setBase(this.me, b, this.touch[this.me * K + b] ? -75 : Math.min(-15, this.base[this.me * K + b] - 25));
-    this.rel.set(this.base); this.ports0?.(); this.muster();
+    this.rel.set(this.base); this.ports0?.(); this.lvl0 = this.lvl.map(l => l.slice()); this.recall1?.(); if (this.muse && this.me >= 0) this.muse(this.c[this.me]); if (this.train) for (const a of this.c) this.train(a); this.muster(); // lvl0: what stood in the cities when the game began
     if (this.me >= 0) this.target = this.aim0(this.me); this.stat = { wars: 0, won: 0, beat: 0, waves: 0, by: [] }; // what the end screen tells about the player's wars
   }
   spur(k) { const c = this.map.C[k]; return (c.lead ?? c.lean ?? 0) / 100; } // extra growth of country k when a player leads it
@@ -375,30 +376,33 @@ class Game {
     if (a.mil0 == null) return 1; const x = this.keep(a) / Math.max(1e-6, a.gdp) / Math.max(.025, 1.25 * a.mil0); return x > 1 ? Math.min(3.5, 1 + 1.5 * (x - 1)) : 1; }
   keep(a, n) { const w = this.wage(this.pc(a)) * a.kc, f = i => a.u[i] * T[i].up * w * (.6 + .1 * a.q[i]) * (this.fuel?.(a, i) ?? 1); if (n != null) return f(n); let s = 0; for (let i = 0; i < NT; i++) s += f(i); return s; }
   price(a, n, old) { const w = this.wage(this.pc(a)), l = a.lv[n]; return T[n].cost * (n ? w ** .3 : w * clamp(a.kc, .4, 1.25)) * (old ? .5 : 1) * (.35 + .13 * Math.floor(l)) * (1 - .04 * (a.lv[IND] - a.lv0[0])) * (a.gov === 'planned' ? .88 : 1) * (1 + .04 * Math.max(0, 4 - a.lv0[0])) * (this.ore?.(a, n) ?? 1) * (a.i === this.me ? this.grade.cheap : 1); }
-  orderTime(n, q, old) { const a = this.c[this.me]; return this.queue(T[n].time * YEAR, q * this.price(a, n, old)); } // ticks until an order arrives
+  orderTime(n, q, old) { const a = this.c[this.me]; return this.queue(T[n].time * YEAR * (this.haste?.(a, n) ?? 1), q * this.price(a, n, old)); } // ticks until an order arrives
   queue(t, v) { for (const j of this.jobs) if (j.k === 'buy' || j.k === 'army') v += j.cost; return Math.min(20 * YEAR, Math.max(1, Math.round(t * (1 + v / (this.c[this.me].gdp * .02))))); } // the more is on order, the longer everything takes, because an industry of this size makes only so much a year
   more(a) { const d = a.tax - a.tax0; return d + Math.max(0, d) ** 2 * 6; } // how much heavier taxes feel than usual: every further step hurts more
   back(j) { return j.cost * clamp((j.t1 - this.t) / (j.t1 - j.t0), 0, 1); } // taking an order back returns the money for the part that is not made yet
   study(a, l) { return .62 * this.grade.mind * Math.sqrt(a.res * GOVS[a.gov].res / .025) * (1 + .08 * (a.lv0[1] - 4) + .15 * (a.lv[SCI] - a.lv0[1])) * (1 + (a.uni || 0)) / (1 + .35 * Math.max(0, l - 3.5)) * (l < 3.5 ? 1.4 : 1) * (this.minds?.(a) ?? 1); } // the player's research at level l, in levels a year
   due(a, n) { let l = a.lv[n], t = 0; const to = Math.floor(l) + 1; while (l < to - 1e-6) { const d = Math.min(.05, to - l); t += d / this.study(a, l + d / 2); l += d; } return t; } // years until its next level
   // P: overall strength of a country, the number shown to the player
-  P(k) { const a = this.c[k]; let s = 0; for (let n = 0; n < NT; n++) s += a.u[n] * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.q[n]); return Math.max(.05, s * GOVS[a.gov].mil); }
-  part(k, n) { const a = this.c[k]; return a.u[n] * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.q[n]) * GOVS[a.gov].mil; }
+  edge1(a, n) { return GOVS[a.gov].mil * (1 + (a.drill || 0)) * (a.lack && this.punch ? this.punch(a, n) : 1) * (n === 5 && this.knows?.(a.i, 'sub') ? 1.2 : 1); } // what the government, the training and the fuel make of troops of kind n
+  P(k) { const a = this.c[k]; let s = 0; for (let n = 0; n < NT; n++) s += a.u[n] * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.q[n]) * this.edge1(a, n); return Math.max(.05, s); }
+  part(k, n) { const a = this.c[k]; return a.u[n] * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.q[n]) * this.edge1(a, n); }
   navy(k) { const a = this.c[k]; return a.u[5] * Q(a.q[5]); }
   // Why the player's strength changes. Called after every step that can change his troops, so that the causes always add up to the change of the number he sees. diary: a row for each of the last twelve months, { m, why: [strength, thousands of soldiers] }
   audit(why) {
     const k = this.me; if (k < 0 || !this.host) return; let p = 0; BOOK.fill(0); for (const x of this.host[k]) if (!x.gone) for (let n = 0; n < NT; n++) { const v = x.u[n]; if (v) { BOOK[n] += v; BOOK[n + NT] += v * Q(x.q[n]); } }
-    for (let n = 0; n < NT; n++) p += BOOK[n + NT] * (T[n].atk[0] + T[n].def[0]) * .5; p *= GOVS[this.c[k].gov].mil; // the same sum as P
+    for (let n = 0; n < NT; n++) p += BOOK[n + NT] * (T[n].atk[0] + T[n].def[0]) * .5 * this.edge1(this.c[k], n); // the same sum as P
     const w = this.had, d = w ? p - w[0] : 0, men = w ? BOOK[0] - w[1] : 0; this.had = [p, BOOK[0]]; if (Math.abs(d) < 1e-7) return;
     const m = Math.floor(this.t / 10), B = this.diary; let r = B[B.length - 1]; if (!r || r.m !== m) B.push(r = { m }); while (B[0].m <= m - 12) B.shift(); const x = r[why] ??= [0, 0]; x[0] += d; x[1] += men; }
   changes() { const o = {}, m = Math.floor(this.t / 10); for (const r of this.diary) if (r.m > m - 12) for (const k in r) if (k !== 'm') { const x = o[k] ??= [0, 0]; x[0] += r[k][0]; x[1] += r[k][1]; } return o; } // the last twelve months together
-  men(a) { return { now: a.u[0], cap: a.pop * 1000 * DRAFT[a.draft].cap, train: a.i === this.me ? sum(this.jobs.map(j => j.k === 'army' ? j.u[0] : j.k === 'buy' && j.n === 0 ? j.q : 0)) : 0 }; }
+  men(a) { return { now: a.u[0], cap: a.pop * 1000 * DRAFT[a.draft].cap * (this.knows?.(a.i, 'reserve') ? 1.33 : 1), train: a.i === this.me ? sum(this.jobs.map(j => j.k === 'army' ? j.u[0] : j.k === 'buy' && j.n === 0 ? j.q : 0)) : 0 }; }
   legion(size) { // a whole new army for the player in one order: { u: troops, lv: their versions, cost, t: ticks until it is ready, P: strength, why: what is in the way }. size: 0 small, 1 medium, 2 large
     const a = this.c[this.me], SHIP = 5, p = T.map((t, n) => this.price(a, n)), worth = u => sum(u.map((v, n) => v * p[n])), dry = u => u.map((v, n) => n === SHIP ? 0 : v), per = u => { const w = worth(u); return u.map(v => w > 0 ? v / w : 0); };
     const have = dry(a.u), is = per(have), was = per(dry(a.mix.map((v, n) => v / T[n].cost))), some = worth(have) > .0003 * a.gdp ? .5 : 0, H = this.host[a.i].filter(x => !x.gone && !x.f && !x.mil).length; // half like the armies it has now, half like those it began with, so that a lost war does not leave it without tanks for good
     const want = clamp(worth(have) / Math.max(1, H), .0015 * a.gdp, .005 * a.gdp) * [.4, 1, 2.5][size], m = this.men(a), room = m.cap - m.now - m.train, lot = this.lot(a), u = is.map((v, n) => { const q = (v * some + was[n] * (1 - some)) * want; return n ? Math.round(q) : +Math.max(lot, Math.round(q / lot) * lot).toFixed(1); }), few = room < Math.max(lot, u[0] * .3);
-    if (!few && u[0] > room) u[0] = +(Math.floor(room / lot) * lot).toFixed(1); const cost = worth(u); return { u, lv: a.lv.slice(0, NT), cost, t: this.queue(sum(u.map((v, n) => v * p[n] * T[n].time)) / cost * YEAR * [.6, .8, 1][size], cost), P: sum(u.map((v, n) => v * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.lv[n]))) * GOVS[a.gov].mil, why: few ? 'Not enough recruits. Change conscription to raise the limit.' : '' }; }
-  budget(a) { const g = a.gdp, up = this.upkeep(a), o = { tax: a.tax * g, dodge: a.i === this.me ? -a.tax * g * .7 * clamp(1 - a.stab / 50, 0, 1) : 0, serv: -a.serv * g, up: -up, res: -a.res * g, occ: -a.occ * g, debt: a.cash < 0 ? a.cash * .05 : 0, trib: a.i === this.me ? this.tribute() : 0, raw: this.income?.(a.i) || 0, sea: this.seaTrade?.(a.i) || 0, toll: this.tolls?.(a.i) || 0 }; o.net = o.tax + o.dodge + o.serv + o.up + o.res + o.occ + o.debt + o.trib + o.raw + o.sea + o.toll; return o; }
+    if (!few && u[0] > room) u[0] = +(Math.floor(room / lot) * lot).toFixed(1); const cost = worth(u); return { u, lv: a.lv.slice(0, NT), cost, t: this.queue(sum(u.map((v, n) => v * p[n] * T[n].time * (this.haste?.(a, n) ?? 1))) / cost * YEAR * [.6, .8, 1][size], cost), P: sum(u.map((v, n) => v * (T[n].atk[0] + T[n].def[0]) * .5 * Q(a.lv[n]) * this.edge1(a, n))), why: few ? 'Not enough recruits. Change conscription to raise the limit.' : '' }; }
+  budget(a) { const g = a.gdp, up = this.upkeep(a), o = { tax: a.tax * g, dodge: a.i === this.me ? -a.tax * g * .7 * clamp(1 - a.stab / 50, 0, 1) : 0, serv: -a.serv * g, up: -up, res: -a.res * g, occ: -a.occ * g, debt: a.cash < 0 ? a.cash * (this.knows?.(a.i, 'bonds') ? .02 : .05) : 0, trib: a.i === this.me ? this.tribute() : 0, raw: this.income?.(a.i) || 0, sea: this.seaTrade?.(a.i) || 0, toll: this.tolls?.(a.i) || 0, bank: this.perk?.(a.i, Sim.CRAFT.bank) || 0 }; o.net = o.tax + o.dodge + o.serv + o.up + o.res + o.occ + o.debt + o.trib + o.raw + o.sea + o.toll + o.bank; return o; }
+  loan(a) { return (this.knows?.(a.i, 'bonds') ? .6 : .3) * a.gdp; } // how much debt a country can take on for what it orders
+  bribe() { const s = this.me >= 0 && this.knows?.(this.me, 'spies') ? .5 : 1; return { cost: Math.ceil(COST.rebels * s), gap: YEAR / 2 * s }; } // paying rebels: influence, and ticks until it can be done again
   tribute() { let v = 0; for (const x of this.c) if (x.lord === this.me && x.alive) v += x.gdp * .08; return v; }
   sway() { let v = this.c[this.me].gdp; for (const x of this.c) if (x.lord === this.me && x.alive && !x.fallen) v += x.gdp * .5; return v; } // the player's part of the world economy, puppet states count half
 
@@ -407,7 +411,7 @@ class Game {
   citiesOf(k) { const o = []; this.map.cities.forEach((q, n) => { if (this.ctl[q.i] === k) o.push(this.city(n)); }); return o.sort((a, b) => b.gdp - a.gdp); }
   works(n, fn) { const c = this.map.cities[n].i, k = this.ctl[c]; this.around(c, 1, (i, r) => { if (this.ctl[i] === k) fn(i, r ? .03 : .12); }); } // an industrial zone helps its city and the land of the same country around it
   boost(n) { let v = 0; this.works(n, (i, q) => v += this.gdp[i] * q); return v; } // what it adds to the economy
-  cityCost(n, b) { const a = this.c[this.me], q = this.city(n), l = q.lvl[b], w = Math.sqrt(this.wage(this.pc(a))), C = this.grade.cheap; return C * (b === 0 ? this.boost(n) * .95 * (1 + .5 * l) : b === 1 ? (.3 + a.gdp * .002) * (1 + l * .5) * w : b === 2 ? 1.6 * w * (1 + l) : b === 3 ? 2.2 * w * (1 + l) : (.4 + q.gdp * .004) * w * (1 + l)); }
+  cityCost(n, b) { const a = this.c[this.me], q = this.city(n), l = q.lvl[b], w = Math.sqrt(this.wage(this.pc(a))), C = this.grade.cheap; return C * (b === 0 ? this.boost(n) * .95 * (1 + .5 * l) : b === 1 ? (.3 + a.gdp * .002) * (1 + l * .5) * w : b === 2 ? 1.6 * w * (1 + l) * (this.bent?.(a, 'hold') ? .75 : 1) : b === 3 ? 2.2 * w * (1 + l) : b === 5 ? this.selfCost(n) / C : (.4 + q.gdp * .004) * w * (1 + l)); }
   forts() { const f = this.fort = new Float32Array(this.map.N).fill(1); this.map.cities.forEach((q, n) => { const l = this.lvl[n][2]; if (l) this.around(q.i, 3, (j, r) => { f[j] = Math.max(f[j], 1 + .3 * l * (1 - r * .22)); }); });
     this.camps = null; this.map.cities.forEach((q, n) => { const l = this.lvl[n][3]; if (l) { const c = this.camps ??= new Float32Array(this.map.N); this.around(q.i, 3, j => { c[j] = Math.max(c[j], .12 * l); }); } }); } // armies near a military base use more of their strength
   around(i, r, fn) { const { off, nb } = this.map, seen = new Set([i]); let ring = [i]; fn(i, 0); for (let d = 1; d <= r; d++) { const nx = []; for (const c of ring) for (let j = off[c]; j < off[c + 1]; j++) if (!seen.has(nb[j])) { seen.add(nb[j]); nx.push(nb[j]); fn(nb[j], d); } ring = nx; } }
@@ -415,6 +419,7 @@ class Game {
   home1() { return this.home0(this.me); }
 
   // add up every country from its cells, and find who touches whom
+  dig0() { return Math.round(YEAR * (this.me >= 0 && this.knows?.(this.me, 'prefab') ? .5 : 1)); } // ticks to build something in a city
   tally() {
     const { K } = this.map, { c } = this; if (this.rescan === false && this.t % 3) return; // the sums over all cells are made every third tick, and when a war begins
     const F = this.sums ??= Array.from({ length: 11 }, () => new Float64Array(K)); for (const f of F) f.fill(0); const [G, P, CE, OP, OG, LO, CO, WP, LP, WC, GA] = F, busy = this.busy ??= new Uint8Array(K); for (let k = 0; k < K; k++) busy[k] = c[k].enemies.length ? 1 : 0;
@@ -440,6 +445,7 @@ class Game {
     this.think();
     this.foes(); this.command(); this.battle(); this.naval?.(); this.audit('sea'); this.count(true); if (this.t % 5 === 0) this.pw = c.map(a => a.alive ? this.P(a.i) : .05);
     this.settle(); for (const a of c) if (a.alive && (a.i === me || (a.i + this.t) % 4 === 0 || !a.parts)) this.run(a); // the player's country every tick, the others every fourth
+    if (this.t % 10 === 1 && this.market) this.market(); if (this.t % 10 === 6 && me >= 0 && this.govern && c[me].alive) this.govern(c[me]); if (this.t % 30 === 11) this.recall1?.();
     this.work(); this.fall(); if (this.rules.events) this.happen();
     if (this.t % 30 === 0) for (const a of c) if (a.alive) { a.hist.push(+a.gdp.toPrecision(4)); if (a.hist.length > 240) a.hist.shift(); }
     if (this.t % 3 === 0) this.drift(); if (this.t % 30 === 0 && me >= 0 && c[me].alive) this.proud();
@@ -492,29 +498,26 @@ class Game {
     if (!me) this.age(a, .045 / YEAR); // the computer's countries wear out equipment and buy new. The player's stays in order, his upkeep pays for that: his troops never shrink without a reason that the game names
     const dt = .16 * Math.sqrt(a.res * G.res), old = Math.exp(-this.t / 120 / 14);
     // research
-    if (me) { let un = 0; this.map.cities.forEach((q, n) => { if (this.lvl[n][1] && this.ctl[q.i] === a.i) un += this.lvl[n][1]; }); a.uni = Math.min(.6, un * .05); const b = a.lab, l = a.lv[b];
-      a.labRate = this.study(a, l);
-      if (l < TOPL) { a.lv[b] = Math.min(TOPL, l + a.labRate / YEAR); if (Math.floor(a.lv[b]) > Math.floor(l)) this.say(b < NT ? `New version ready: ${T[b].v[Math.floor(a.lv[b]) - 1].toLowerCase()}.` : `${LAB[b].name} reaches level ${Math.floor(a.lv[b])}.`, 'good', a.i); }
-      for (let n = 0; n < a.lv.length; n++) if (n !== b) a.lv[n] = Math.min(TOPL, a.lv[n] + .015 / YEAR); }
+    if (me) { let un = 0; this.map.cities.forEach((q, n) => { if (this.lvl[n][1] && this.ctl[q.i] === a.i) un += this.lvl[n][1]; }); a.uni = Math.min(.6, un * .05) * (this.knows?.(a.i, 'campus') ? 1.5 : 1); this.learn?.(a); } // see tree.js
     else for (let n = 0; n < a.lv.length; n++) a.lv[n] = Math.min(TOPL, a.lv[n] + .065 * (this.minds?.(a) ?? 1) * Math.sqrt(a.res * G.res / .02) / (1 + .2 * Math.max(0, a.lv[n] - 5)) / YEAR);
     const { sn, like } = this.standing(a.i);
     a.like = like; const ex = me ? 0 : a.mil - a.mil0, ind = a.lv[IND] - a.lv0[0], open = a.trade === 'open', D = DRAFT[a.draft];
-    a.parts = { base: .003 + .034 * this.rules.grow * clamp(1 - pc / 60, 0, 1) + a.lean * old + G.growth, tech: .4 * dt * this.rules.grow, slump: -.05 * this.slump * (open ? 1.1 : .7), ind: ind * .0025, farm: this.crops?.(a) || 0, trade: open ? clamp(like / 40, -.3, 1) * .012 : 0, tax: me ? -this.more(a) * .12 : -ex * .2, serv: (a.serv - a.sn) * (a.serv < a.sn ? .16 : .1),
-      sanc: -Math.min(.011, sn * .04) * (open ? 1.2 : .2), block: a.block ? -a.block * (open ? .018 : .007) : 0, war: a.enemies.length ? -.005 : 0, draft: me ? D.growth : 0, debt: a.cash < 0 ? -Math.min(.03, Math.max(0, -a.cash / a.gdp - .15) * .05) : 0, mood: -Math.max(0, 50 - a.stab) * .0005, help: me ? this.grade.grow : 0 };
-    let g = 0; for (const k in a.parts) g += a.parts[k]; a.growth = g; a.popG = clamp(.027 * (1 - Math.log(Math.max(.8, pc)) / Math.log(45)), -.002, .027);
+    a.parts = { base: .003 + .034 * this.rules.grow * clamp(1 - pc / 60, 0, 1) + a.lean * old + G.growth, tech: .4 * dt * this.rules.grow, slump: -.05 * this.slump * (open ? 1.1 : .7), ind: ind * .0025, farm: this.crops?.(a) || 0, plan: this.bent?.(a, 'eco') ? .004 : 0, trade: open ? clamp(like / 40, -.3, 1) * .012 : 0, tax: me ? -this.more(a) * .12 : -ex * .2, serv: (a.serv - a.sn) * (a.serv < a.sn ? .16 : .1),
+      sanc: -Math.min(.011, sn * .04) * (open ? 1.2 : .2), block: a.block ? -a.block * (open ? .018 : .007) : 0, war: a.enemies.length ? -.005 : 0, draft: me ? D.growth : 0, debt: a.cash < 0 ? -Math.min(.03, Math.max(0, -a.cash / a.gdp - .15) * .05) : 0, need: this.dearth?.(a) || 0, mood: -Math.max(0, 50 - a.stab) * .0005, help: me ? this.grade.grow : 0 };
+    let g = 0; for (const k in a.parts) g += a.parts[k]; a.growth = g; a.popG = clamp(.027 * (1 - Math.log(Math.max(.8, pc)) / Math.log(45)), -.002, .027) - .01 * (a.lack ? a.lack[3] : 0) + (this.knows?.(a.i, 'cure') ? .004 : 0);
     a.ext = (a.occPop + a.loose) / Math.max(.05, a.core);
     const need = a.occGdp * .3 + a.occPop * .35, adm = 1 + .1 * (a.lv[ADM] - 3.5), po = me && a.stance === 'guard' ? 1 : this.order0(a.i); a.need = need; // po: share of the restless people that armies keep in check
-    a.pace = clamp(.12 + (need > 0 ? .75 * a.occ * a.gdp * 1.4 / need : 0), 0, 2.2) * G.occ * adm * (me ? this.ease() : 1) * (this.opt.mode === 'blitz' ? 3 : 1) * (1 + .35 * po);
+    a.pace = clamp(.12 + (need > 0 ? .75 * a.occ * a.gdp * 1.4 / need : 0), 0, 2.2) * G.occ * adm * (me ? this.ease() : 1) * (this.opt.mode === 'blitz' ? 3 : 1) * (1 + .35 * po) * (this.knows?.(a.i, 'civil') ? 1.33 : 1);
     a.weary = a.enemies.length ? Math.min(24, a.weary + 3.2 * G.weary * (a.aggr ? 1 : .35) * (me ? this.grade.tire : 1) / YEAR) : Math.max(0, a.weary - 9 / YEAR);
     const lost = a.lostPop / Math.max(.05, a.ownPop);
-    a.mood = { calm: 72 + G.stab, stretch: -(me ? 54 - 13 * this.ease() : 48) * Math.min(1.25, a.ext), tax: me ? -this.more(a) * 170 : -ex * 110, serv: (a.serv - a.sn) * (a.serv < a.sn ? 190 : 140), draft: me ? D.stab : 0, weary: -a.weary, lost: -30 * lost, adm: (a.lv[ADM] - a.lv0[3]) * 2, econ: clamp((g - .01) * 180, -10, 8), nuke: -(a.shock || 0) };
+    a.mood = { calm: 72 + G.stab, stretch: -(me ? 54 - 13 * this.ease() : 48) * Math.min(1.25, a.ext), tax: me ? -this.more(a) * 170 : -ex * 110, serv: (a.serv - a.sn) * (a.serv < a.sn ? 190 : 140), draft: me ? D.stab : 0, weary: -a.weary, lost: -30 * lost, adm: (a.lv[ADM] - a.lv0[3]) * 2, econ: clamp((g - .01) * 180, -10, 8), sun: 20 * (this.perk?.(a.i, Sim.CRAFT.sun) || 0), food: a.lack ? -25 * a.lack[3] : 0, nuke: -(a.shock || 0) };
     if (a.shock) a.shock = Math.max(0, a.shock - 6 / YEAR);
     let m = 0; for (const k in a.mood) m += a.mood[k]; a.aim = clamp(m, 0, 100); a.stab = clamp(a.stab + (a.aim - a.stab) * .9 / YEAR, 0, 100);
     if (!a.enemies.length) a.aggr = 0;
-    a.infl = Math.min(100, a.infl + (9 + 30 * Math.sqrt(a.gdp / this.world)) * G.infl / YEAR);
+    a.infl = Math.min(100, a.infl + (9 + 30 * Math.sqrt(a.gdp / this.world)) * G.infl * (1 + 1.5 * (this.perk?.(a.i, Sim.CRAFT.sun) || 0)) * (this.knows?.(a.i, 'radio') ? 1.4 : 1) / YEAR);
     if (me && !a.occSet) a.occ = a.occPop > .01 ? clamp(Math.ceil(need * .9 / (1.05 * a.gdp) * 200) / 200, .005, .02) : 0; // sized to the land, up to 2%, until the player sets it
-    if (me) { a.cash += this.budget(a).net / YEAR; const lim = -.6 * a.gdp; if (a.cash < lim) { a.cash = lim; this.lose(a, .004); this.audit('debt'); a.stab -= .15; if (this.t - (a.broke || -999) > YEAR) { a.broke = this.t; this.say('The treasury is empty and nobody will lend more. Troops are leaving.', 'bad', a.i); } }
-      if (a.auto && this.t % 15 === 0 && !this.stock(a, Math.min(a.cash - a.gdp * .003, a.gdp * .004), true)) this.save1(a); }
+    if (me) { a.cash += this.budget(a).net / YEAR; const lim = -2 * this.loan(a); if (a.cash < lim) { a.cash = lim; this.lose(a, .004); this.audit('debt'); a.stab -= .15; if (this.t - (a.broke || -999) > YEAR) { a.broke = this.t; this.say('The treasury is empty and nobody will lend more. Troops are leaving.', 'bad', a.i); } }
+      if (a.auto && (!a.focus || a.focus === 'self') && this.t % 15 === 0 && !this.stock(a, Math.min(a.cash - a.gdp * .003, a.gdp * .004), true)) this.save1(a); }
     if (this.opt.mode !== 'blitz' && a.stab < 34 && a.ext > .02 && this.R() < (34 - a.stab) / 34 * .12 * TICKS * this.rules.rise * (me ? this.grade.rise : 1) * (1 - .65 * po)) this.rise(a);
     if (me && a.stab < 42 && a.ext > .1 && this.t - (a.warned || -999) > YEAR) { a.warned = this.t; this.say('Your empire is stretched too thin. Occupied regions may rise up.', 'bad', a.i); }
   }
@@ -530,7 +533,7 @@ class Game {
     const last = this.nextArmy, came = new Set();
     for (const j of done) { if (j.k === 'army') { const safe = this.ctl[j.at] === this.me, i = safe ? j.at : this.seat(this.me), n = i => this.map.cities.find(q => q.i === i)?.n; if (i < 0) continue; const x = this.raise(this.me, i, j.u, j.lv); this.tot(this.me); this.audit('new'); this.say(`Your new ${x.n} is ready${n(i) ? ' in ' + n(i) : ''}${safe || !n(j.at) ? '' : `, because you lost ${n(j.at)}`}.`, 'good', this.me, i); }
       else if (j.k === 'buy') { came.add(this.arrive(a, j.n, j.q, j.lv, j.at)); this.audit('new'); } else if (j.k === 'mod') { this.refit(a, j.n, 9, j.lv); this.audit('better'); }
-      else { const q = this.map.cities[j.city]; if (this.ctl[q.i] !== this.me) continue; this.lvl[j.city][j.b]++; if (j.b === 0) this.works(j.city, (i, q) => this.gdp[i] *= 1 + q); if (j.b > 1) this.forts(); this.fx.push({ k: j.b === 4 ? 'port' : 'built', x: q.x, y: q.y, t: this.t }); this.say(`${BUILD[j.b].name} finished in ${q.n}.`, 'good', this.me, q.i); } }
+      else { const q = this.map.cities[j.city]; if (this.ctl[q.i] !== this.me) continue; const name = this.title ? this.title(j.city, j.b) : BUILD[j.b].name; this.lvl[j.city][j.b]++; if (this.guild) this.guild.t = -99; if (j.b === 0) this.works(j.city, (i, q) => this.gdp[i] *= 1 + q); if (j.b > 1) this.forts(); this.fx.push({ k: j.b === 4 ? 'port' : 'built', x: q.x, y: q.y, t: this.t }); this.say(`${name} finished in ${q.n}.`, 'good', this.me, q.i); } }
     if (!a.auto) for (const x of came) if (x) { const q = this.map.cities.find(q => q.i === x.i); this.say(x.id >= last ? `Your new ${x.n} is ready${q ? ' in ' + q.n : ''}.` : `New ${x.f ? 'warships' : 'troops'} join your ${x.n}${q ? ' in ' + q.n : ''}.`, 'good', a.i, x.i); }
   }
   proud() { // good news that comes slowly: taken land that became loyal, and a new place among the economies of the world
@@ -613,7 +616,7 @@ class Game {
     if (this.mine(a, b) || this.c[a].gdp + this.c[b].gdp > 700) this.say(keep ? `${this.c[a].name} and ${this.c[b].name} make peace on the current lines.` : `${this.c[a].name} and ${this.c[b].name} make peace and return to the old border.`, 'good', this.mine(a) ? b : a);
   }
   strike(b, a) { // a nuclear power that is about to fall hits back once
-    b.nuked = true; const hit = this.citiesOf(a.i).filter(q => q.home === a.i).slice(0, clamp(Math.round(b.nukes / 60), 1, 4)); b.nukes = Math.max(0, b.nukes - hit.length * 5); if (!hit.length) return;
+    b.nuked = true; const hit = this.citiesOf(a.i).filter(q => q.home === a.i).slice(0, clamp(Math.round(b.nukes / 60), 1, 4)); b.nukes = Math.max(0, b.nukes - hit.length * 5); if (!hit.length) return; if (this.knows?.(a.i, 'shield')) { const n = hit.length; for (let i = n - 1; i >= 0; i--) if (this.R() < .8) hit.splice(i, 1); if (n > hit.length) this.say(`Your missile shield stops ${hit.length ? `${n - hit.length} of ${n}` : n > 1 ? `all ${n}` : 'the'} nuclear missile${n > 1 ? 's' : ''} from ${b.name}.`, 'good', a.i); if (!hit.length) return; }
     for (const q of hit) { this.around(q.i, 1, (i, r) => { this.gdp[i] *= r ? .75 : .3; this.pop[i] *= r ? .92 : .7; }); this.fx.push({ k: 'nuke', i: q.i, t: this.t }); } a.shock = 26; a.stab = Math.max(0, a.stab - 22);
     this.say(`${b.name} fires nuclear weapons at ${hit.map(q => q.name).join(', ')}.`, 'bad', b.i, hit[0].i); }
   fall() { // who gives up: most people lost, or the capital and the armies gone with the enemy in the country
@@ -747,7 +750,7 @@ class Game {
   // ---- things the player can do; each returns '' or the reason it can't ----
   act(kind, b, arg, more) {
     const K = this.map.K, a = this.me, A = this.c[a]; if (a < 0) return 'You are only watching.';
-    const pay = n => A.infl >= n ? (A.infl -= n, true) : false, cash = n => A.cash - n >= -.3 * A.gdp ? (A.cash -= n, true) : false, B = this.c[b], w = b * K + a, name = B && B.name;
+    const pay = n => A.infl >= n ? (A.infl -= n, true) : false, cash = n => A.cash - n >= -this.loan(A) ? (A.cash -= n, true) : false, B = this.c[b], w = b * K + a, name = B && B.name;
     switch (kind) {
       case 'buy': { const n = b, q = arg, old = more; if (!(q > 0)) return ''; if (n === 5 && !this.shore(a).length) return 'You have no coast for ships.'; if (n === 0) { const m = this.men(A); if (m.now + m.train + q > m.cap) return 'Not enough recruits. Change conscription to raise the limit.'; }
         const cost = q * this.price(A, n, old); const t = this.orderTime(n, q, old); if (!cash(cost)) return 'You cannot borrow that much.';
@@ -756,7 +759,10 @@ class Game {
       case 'drop': { const j = this.jobs[b]; if (!j || j.t1 !== arg) return ''; A.cash += this.back(j); this.jobs.splice(b, 1); return ''; }
       case 'mod': { const n = b, d = A.lv[n] - A.q[n]; if (d < .15) return 'Already up to date.'; if (this.jobs.some(j => j.k === 'mod' && j.n === n)) return 'Already being upgraded.'; const cost = this.modCost(n); if (!cash(cost)) return 'You cannot borrow that much.'; this.jobs.push({ k: 'mod', n, lv: A.lv[n], cost, t0: this.t, t1: this.t + YEAR }); return ''; }
       case 'cut': this.audit('other'); this.cut(A, b, arg); this.audit('home'); return '';
-      case 'build': { const n = b, k = arg; if (this.ctl[this.map.cities[n].i] !== a) return 'You do not hold this city.'; if (this.own[this.map.cities[n].i] !== a) return 'Annex the city first.'; if (this.lvl[n][k] >= BUILD[k].max) return 'Already at the top level.'; if (this.jobs.some(j => j.k === 'city' && j.city === n)) return 'One project at a time in each city.'; const cost = this.cityCost(n, k); if (!cash(cost)) return 'You cannot borrow that much.'; this.jobs.push({ k: 'city', city: n, b: k, cost, t0: this.t, t1: this.t + YEAR }); return ''; }
+      case 'build': { const n = b, k = arg; if (this.ctl[this.map.cities[n].i] !== a) return 'You do not hold this city.'; if (this.own[this.map.cities[n].i] !== a) return 'Annex the city first.'; if (this.lvl[n][k] >= BUILD[k].max) return 'Already at the top level.'; if (this.jobs.some(j => j.k === 'city' && j.city === n)) return 'One project at a time in each city.'; if (this.places && this.places(n).left < 1) return 'This city has no room left. Tear something down first.'; const cost = this.cityCost(n, k); if (!cash(cost)) return 'You cannot borrow that much.'; this.jobs.push({ k: 'city', city: n, b: k, cost, t0: this.t, t1: this.t + this.dig0() }); return ''; }
+      case 'study': return arg === 'off' ? this.drop(b) : this.pick(b, arg); // a step of research (tree.js)
+      case 'raze': return this.raze(b, arg); // tear a building down (eco.js)
+      case 'fill': return this.fillUp(b); case 'focus': return this.head(b);
       case 'draft': if (A.draft !== b) { A.draft = b; const cap = this.men(A).cap; if (A.u[0] > cap) { this.audit('other'); this.cut(A, 0, A.u[0] - cap); this.audit('home'); } } return '';
       case 'improve': if (this.war[w]) return 'You are at war.'; if (!pay(COST.improve)) return 'Not enough influence.'; this.rel[w] = clamp(this.rel[w] + 18, -100, 100); this.rel[a * K + b] = this.rel[w]; this.base[w] = clamp(this.base[w] + 6, -100, 90); this.say(`Relations with ${name} improve.`, 'good', b); return '';
       case 'ally': if (this.ally[w]) { const was = B.lord === a; B.lord = -1; this.ally[w] = this.ally[a * K + b] = 0; this.rel[w] -= 35; this.say(`${was ? `You set ${name} free.` : `You end the alliance with ${name}.`}`, 'bad', b); return ''; }
@@ -770,7 +776,7 @@ class Game {
       case 'trade': A.trade = b; return '';
       case 'stance': A.stance = b; return '';
       case 'aid': { if (this.war[w]) return 'You are at war.'; const cost = this.aidCost(b); if (!cash(cost)) return 'You cannot borrow that much.'; const v = clamp(cost / (B.gdp * .004), .15, 1); this.rel[w] = this.rel[a * K + b] = clamp(this.rel[w] + 22 * v, -100, 100); this.base[w] = clamp(this.base[w] + 6 * v, -100, 90); B.stab = Math.min(100, B.stab + 2 * v); this.say(`You send money to ${name}.`, 'good', b); return ''; }
-      case 'rebels': { if (this.t - (A.rebT ?? -999) < YEAR / 2) return 'Your agents need half a year between operations.'; if (!pay(COST.rebels)) return 'Not enough influence.'; A.rebT = this.t; B.stab = Math.max(0, B.stab - 16); const had = this.log.length; if (B.occPop + B.loose > .05 && this.R() < .6) this.rise(B); else this.say(`Unrest grows in ${name}.`, '', b);
+      case 'rebels': { const R = this.bribe(); if (this.t - (A.rebT ?? -999) < R.gap) return `Your agents need ${R.gap < YEAR / 2 ? 'three months' : 'half a year'} between operations.`; if (!pay(R.cost)) return 'Not enough influence.'; A.rebT = this.t; B.stab = Math.max(0, B.stab - 16); const had = this.log.length; if (B.occPop + B.loose > .05 && this.R() < .6) this.rise(B); else this.say(`Unrest grows in ${name}.`, '', b);
         if (this.R() < .5) { this.rel[w] = this.rel[a * K + b] = clamp(this.rel[w] - 40, -100, 100); this.base[w] = clamp(this.base[w] - 12, -95, 90); this.say(`${name} finds out that you paid the rebels.`, 'bad', b); } return ''; }
       case 'puppet': { if (B.alive && !B.fallen) return 'Their government still stands.'; const { N, home } = this.map; let n = 0; for (let i = 0; i < N; i++) if (home[i] === b && this.ctl[i] === a) n++; if (!n) return 'You hold none of their land.'; if (!pay(COST.puppet)) return 'Not enough influence.'; this.halt(b);
         for (let i = 0; i < N; i++) if (home[i] === b && this.ctl[i] === a) { this.own[i] = this.ctl[i] = b; this.hold[i] = 1; this.calm(i); }
@@ -806,7 +812,7 @@ class Game {
     const { map, c } = this, { N, K, home } = map, G = guesses(map), text = (v, guess) => pack(v, guess), whole = a => { const v = new Int32Array(a.length); for (let i = 0; i < v.length; i++) v[i] = Math.round(a[i]); return v; }, war = []; for (let i = 0; i < K * K; i++) if (this.war[i]) war.push(i, this.war[i]);
     const ratio = (a, z) => { const v = new Int32Array(N); for (let i = 0; i < N; i++) v[i] = clamp(Math.round((Math.log(a[i] / Math.max(1e-9, z[i])) + 8) * 4000), 0, 65535); return text(v, G.kin); }, hold = new Int32Array(N); for (let i = 0; i < N; i++) hold[i] = this.hold[i] * 255;
     const base = whole(this.base), own = this.own, keys = new Set(); for (const x of c) for (const k in x) if (x[k] !== undefined) keys.add(k); for (const k of ['parts', 'mood', 'enemies', 'hist']) keys.delete(k); const ck = [...keys], hist = []; for (const x of c) { const l = x.hist.slice(-120); hist.push(l.length); let was = 0; for (const v of l) { const q = Math.round(Math.log(Math.max(1e-6, v)) * 4000); hist.push(q - was); was = q; } }
-    return { v: 4, n: N, ...this.saveWar(), ...this.saveSea?.(), opt: this.opt, t: this.t, me: this.me, over: this.over, seed: this.R.s, own: text(own, i => home[i]), ctl: text(this.ctl, i => own[i]), hold: text(hold, G.left), gdp: ratio(this.gdp, map.gdp0), pop: ratio(this.pop, map.pop), base: text(base, G.mirror), rel: text(whole(this.rel), i => base[i]), war, ally: text(this.ally, () => 0), sanc: text(this.sanc, () => 0), log: this.log.slice(0, 40), asks: this.asks, caps: this.caps, jobs: this.jobs, target: this.target, stat: this.stat, slump: this.slump, dip: this.dip, feud: this.feud, pacts: this.pacts, deeds: this.deeds, tide: [...(this.tide || [])],
+    return { v: 4, n: N, ...this.saveWar(), ...this.saveSea?.(), opt: this.opt, t: this.t, me: this.me, over: this.over, seed: this.R.s, own: text(own, i => home[i]), ctl: text(this.ctl, i => own[i]), hold: text(hold, G.left), gdp: ratio(this.gdp, map.gdp0), pop: ratio(this.pop, map.pop), base: text(base, G.mirror), rel: text(whole(this.rel), i => base[i]), war, ally: text(this.ally, () => 0), sanc: text(this.sanc, () => 0), log: this.log.slice(0, 40), asks: this.asks, caps: this.caps, jobs: this.jobs, target: this.target, stat: this.stat, slump: this.slump, dip: this.dip, feud: this.feud, pacts: this.pacts, deeds: this.deeds, tide: [...(this.tide || [])], price: this.mart ? this.mart.price.map(v => +v.toFixed(4)) : this.price0,
       diary: this.diary.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, k === 'm' ? v : v.map(x => +x.toFixed(4))]))), diary0: this.diary0, lvl: this.lvl.map((l, i) => [i, ...l]).filter(l => l.slice(1).some(Boolean)), ck, c: c.map(x => ck.map(k => short(x[k]))), hist: text(hist, () => 0), hn: hist.length };
   }
   static old(base, s) { // a game saved by the first version: keep the date, borders, wars and friendships, and give everyone today's armies
@@ -823,10 +829,10 @@ class Game {
     g.own = Uint8Array.from(u(s.own)); g.ctl = Uint8Array.from(u(s.ctl)); g.hold = Float32Array.from(u(s.hold), v => v / 255); g.gdp = ratio(s.gdp, map.gdp0); g.pop = ratio(s.pop, map.pop);
     g.rel = signed(s.rel); g.base = signed(s.base); g.war.fill(0); for (let i = 0; i < s.war.length; i += 2) g.war[s.war[i]] = s.war[i + 1];
     for (const k of ['ally', 'sanc']) g[k] = Uint8Array.from(u(s[k]));
-    g.t = s.t; g.me = s.me; g.over = s.over; g.log = s.log; g.asks = s.asks; g.caps = s.caps || {}; g.R.s = s.seed; g.jobs = s.jobs || []; g.target = s.target ?? g.target; if (s.stat) g.stat = s.stat; else for (const x of g.c) if (g.me >= 0 && g.war[g.me * map.K + x.i]) g.stat.wars++; g.slump = s.slump || 0; g.dip = s.dip || null; g.feud = s.feud || {}; g.pacts = s.pacts || {}; g.deeds = s.deeds || []; g.diary = s.diary || []; g.diary0 = s.diary0 ?? s.t; /* diary0: older saves did not write down why troops left */ g.tide = new Map(s.tide || []); const p0 = g.lvl.map(l => l[4]); g.lvl = map.cities.map((_, i) => [0, 0, 0, 0, p0[i]]); for (const [i, ...l] of s.lvl) if (g.lvl[i]) g.lvl[i] = l.length > 4 ? l : [...l, p0[i]]; g.forts();
-    g.rescan = true; s.c.forEach((x, i) => Object.assign(g.c[i], x)); for (const a of g.c) { a.enemies = []; if (a.alive) for (let b = 0; b < map.K; b++) if (g.war[a.i * map.K + b]) a.enemies.push(b); } if (g.me >= 0) for (const e of g.c[g.me].enemies) g.c[e].fell ??= [0, 0]; g.tally(); g.loadWar(s); g.loadSea?.(s); g.dirty = true; return g;
+    g.t = s.t; g.me = s.me; g.over = s.over; g.log = s.log; g.asks = s.asks; g.caps = s.caps || {}; g.R.s = s.seed; g.jobs = s.jobs || []; g.target = s.target ?? g.target; if (s.stat) g.stat = s.stat; else for (const x of g.c) if (g.me >= 0 && g.war[g.me * map.K + x.i]) g.stat.wars++; g.slump = s.slump || 0; g.dip = s.dip || null; g.feud = s.feud || {}; g.pacts = s.pacts || {}; g.deeds = s.deeds || []; g.diary = s.diary || []; g.diary0 = s.diary0 ?? s.t; /* diary0: older saves did not write down why troops left */ g.tide = new Map(s.tide || []); g.price0 = s.price || null; const p0 = g.lvl.map(l => l[4]); g.lvl = map.cities.map((_, i) => [0, 0, 0, 0, p0[i], 0]); for (const [i, ...l] of s.lvl) if (g.lvl[i]) g.lvl[i] = [...(l.length > 4 ? l : [...l, p0[i]]), 0].slice(0, 6); g.forts();
+    g.rescan = true; s.c.forEach((x, i) => Object.assign(g.c[i], x)); for (const a of g.c) { a.enemies = []; if (a.alive) for (let b = 0; b < map.K; b++) if (g.war[a.i * map.K + b]) a.enemies.push(b); } if (g.me >= 0) for (const e of g.c[g.me].enemies) g.c[e].fell ??= [0, 0]; if (g.recall1) { if (g.me >= 0 && !s.c[g.me].know) g.c[g.me].know = undefined; g.lore.fill(0); g.recall1(); if (g.me >= 0 && !(g.c[g.me].quest || []).length) g.muse(g.c[g.me]); } /* a game from before the tree: the player knows what belongs to his level */ g.tally(); g.loadWar(s); g.loadSea?.(s); g.flows?.(true); g.perks?.(); g.dirty = true; return g;
   }
 }
-const api = { TODAY, FACTS, the, buildMap, charting, Game, GOVS, TRADE, COST, RULES, ORDERS, YEAR, MODES, T, LAB, DRAFT, BUILD, LANDS, clamp, sum, rng, Q, QI, NT, IND, SCI, LOG, ADM, TOPL, START, LEVELS, purpose };
-if (typeof module !== 'undefined') module.exports = api; else root.Sim = api;
+Object.assign(Sim, { TODAY, FACTS, the, buildMap, charting, Game, GOVS, TRADE, COST, RULES, ORDERS, YEAR, MODES, T, LAB, DRAFT, BUILD, LANDS, clamp, sum, rng, Q, QI, NT, IND, SCI, LOG, ADM, TOPL, START, LEVELS, purpose });
+if (typeof module !== 'undefined') module.exports = Sim; else root.Sim = Sim;
 })(this);

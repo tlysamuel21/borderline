@@ -23,7 +23,7 @@ const FRONT = .064, // how fast the share of a cell follows the strength there, 
   BREAK = .18,     // an army runs when its readiness falls below this
   CUT = 5200;      // no supply arrives over roads longer than this
 const RUN = [58, 84, 58, 0, 62, 0, 0]; // how far each kind of troops gets in one tick on good roads, in km. 0: it flies along and holds nobody up
-const MOVE = Float32Array.from(LANDS, l => l.move), ROAD = MOVE.map(v => v ** .7), SLOW = MOVE.map(v => v ** .45), DEF = Float32Array.from(LANDS, l => l.def);
+const MOVE = Float32Array.from(LANDS, l => l.move), ROAD = MOVE.map(v => v ** .7), SLOW = MOVE.map(v => v ** .45), DEF = Float32Array.from(LANDS, l => l.def), HALF = a => a.map(v => Math.min(v, 1 + (v - 1) / 2)), MOVE2 = HALF(MOVE), SLOW2 = HALF(SLOW), DEF2 = HALF(DEF); // the second ones: for mountain troops
 
 // ---------- searching the land ----------
 const HQ = new Int32Array(400000), HK = new Float64Array(400000); let hn = 0;
@@ -44,7 +44,7 @@ const blank = () => { // every army has the same fields in the same order from t
     share: undefined, trip: undefined, at: undefined, was: undefined, shore0: undefined, way: undefined, mask: undefined, port: undefined, to: undefined, far: undefined, mine: undefined, sight: undefined, near0: undefined, fire: undefined, lame: undefined, hot: undefined, bar: undefined, met: undefined, raid: undefined, thin: undefined };
   a.org = a.sup = 1; a.go = a.P = a.R = a.ram = a.air = a.guard = a.E = a.fly = a.r = a.edge = 0; return a; };
 const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const some = p => !!p && p.length > 0, HAUL = c => 1250 + 380 * c.lv[LOG]; // how far supplies reach, in km of good road
+const some = p => !!p && p.length > 0, HAUL = c => (1250 + 380 * c.lv[LOG]) * (c.deep || 1); // how far supplies reach, in km of good road
 
 Object.assign(Game.prototype, {
   // ---- the land armies walk on ----
@@ -97,11 +97,11 @@ Object.assign(Game.prototype, {
   pool(a, n, q, lv) { const u = a.u[n]; if (u + q > 1e-9) a.q[n] = u < 1e-9 ? lv : a.q[n] === lv ? lv : QI((u * Q(a.q[n]) + q * Q(lv)) / (u + q)); a.u[n] += q; }, // more troops of one kind
   join(a, n, q, lv) { this.pool(a, n, q, lv); },
   arm(a) { // its strength in the open, in rough land and in cities: A attack, D defence, W the part of the attack that flies, ram the part of tanks in the open
-    const m = GOVS[this.c[a.k].gov].mil, A = a.A ??= [0, 0, 0], D = a.D ??= [0, 0, 0], F = a.W ??= [0, 0, 0]; A[0] = A[1] = A[2] = D[0] = D[1] = D[2] = F[0] = F[1] = F[2] = 0; a.air = a.guard = 0; let tank = 0;
-    for (let n = 0; n < NT; n++) { if (n === SHIP || !a.u[n]) continue; const v = a.u[n] * Q(a.q[n]) * m, x = T[n].atk, y = T[n].def, w = n === AIR ? 1 : n === DRONE ? .6 : 0; for (let z = 0; z < 3; z++) { A[z] += v * x[z]; D[z] += v * y[z]; F[z] += v * x[z] * w; }
+    const c = this.c[a.k], A = a.A ??= [0, 0, 0], D = a.D ??= [0, 0, 0], F = a.W ??= [0, 0, 0]; A[0] = A[1] = A[2] = D[0] = D[1] = D[2] = F[0] = F[1] = F[2] = 0; a.air = a.guard = 0; let tank = 0;
+    for (let n = 0; n < NT; n++) { if (n === SHIP || !a.u[n]) continue; const v = a.u[n] * Q(a.q[n]) * this.edge1(c, n), x = T[n].atk, y = T[n].def, w = n === AIR ? 1 : n === DRONE ? .6 : 0; for (let z = 0; z < 3; z++) { A[z] += v * x[z]; D[z] += v * y[z]; F[z] += v * x[z] * w; }
       if (n === AIR) { a.air += v * .5; a.guard += v * .12; } else if (n === DRONE) a.air += v * .05; else if (n === GUARD) a.guard += v * .8; else if (n === TANK) tank = v * x[0]; }
-    a.ram = tank / (A[0] + 1e-9); a.P = a.f ? a.u[SHIP] * Q(a.q[SHIP]) * 1.5 * m : (A[0] + D[0]) / 2; a.R = clamp(110 + 42 * Math.log(1 + a.P), 140, 450);
-    let v = 90; for (let n = 0; n < NT; n++) if (RUN[n] && a.u[n] * Q(a.q[n]) * m * (T[n].atk[0] + T[n].def[0]) > .32 * a.P) v = Math.min(v, RUN[n] + 4 * (a.q[n] - 3)); a.road = v; return this.edge0(a); },
+    a.ram = tank / (A[0] + 1e-9); a.P = a.f ? a.u[SHIP] * Q(a.q[SHIP]) * 1.5 * this.edge1(c, SHIP) : (A[0] + D[0]) / 2; a.R = clamp(110 + 42 * Math.log(1 + a.P), 140, 450);
+    let v = 90; for (let n = 0; n < NT; n++) if (RUN[n] && a.u[n] * Q(a.q[n]) * this.edge1(c, n) * (T[n].atk[0] + T[n].def[0]) > .32 * a.P) v = Math.min(v, RUN[n] + 4 * (a.q[n] - 3)); a.road = v; return this.edge0(a); },
   edge0(a) { a.e = (.35 + .65 * a.org) * (.4 + .6 * a.sup) * (a.k === this.me ? this.grade.might : 1); if (this.camps && !a.f && this.ctl[a.i] === a.k) a.e *= 1 + this.camps[a.i]; return a; }, // how much of its strength it can use: tired or hungry troops fight badly
   tot(k) { // a country's totals are always the sum of its armies
     const { u, q } = this.c[k]; SUM.fill(0); for (const a of this.host[k]) if (!a.gone) for (let n = 0; n < NT; n++) { const v = a.u[n]; if (v) { SUM[n] += v; SUM[n + NT] += v * Q(a.q[n]); } } for (let n = 0; n < NT; n++) { u[n] = SUM[n]; if (u[n] > 1e-6) q[n] = QI(SUM[n + NT] / u[n]); } },
@@ -130,7 +130,8 @@ Object.assign(Game.prototype, {
     if (best) { this.pool(best, n, q, lv); this.arm(best); } else best = this.raise(k, i, u, v); this.tot(k); return best; },
   each(k, f) { for (const a of this.host[k]) if (!a.gone) f(a); },
   age(a, f) { this.each(a.i, x => { for (let n = 1; n < NT; n++) x.u[n] *= 1 - f; }); for (let n = 1; n < NT; n++) a.u[n] *= 1 - f; }, // equipment wears out
-  hurt(a, f) { const had = a.u[0]; for (let n = 0; n < NT; n++) if (T[n].loss) a.u[n] *= 1 - Math.min(.25, f * T[n].loss); this.bury(a, had - a.u[0]); },
+  wise(k, id) { return this.knows !== undefined && this.knows(k, id); }, // know-how from the research tree
+  hurt(a, f) { const had = a.u[0]; for (let n = 0; n < NT; n++) if (T[n].loss) a.u[n] *= 1 - Math.min(.25, f * T[n].loss * (n === 0 && this.wise(a.k, 'medic') || n === TANK && this.wise(a.k, 'repair') ? .75 : 1)); this.bury(a, had - a.u[0]); },
   bury(a, d) { // soldiers who fell in the player's wars. c[k].fell = [ours, theirs] in thousands, kept while k is or was at war with the player
     const { me, c } = this; if (me < 0 || !(d > 0) || !a.foes) return; if (a.k !== me) { if (c[a.k].fell && a.foes.some(x => x.k === me)) c[a.k].fell[1] += d; return; } const l = new Set(a.foes.map(x => x.k)); for (const k of l) if (c[k].fell) c[k].fell[0] += d / l.size; },
   lose(a, f) { this.each(a.i, x => { if (!x.f) this.hurt(x, Math.min(.05, f)); }); this.tot(a.i); },
@@ -175,7 +176,7 @@ Object.assign(Game.prototype, {
     const { nb, off } = this.map, h = this.ctl[a.i]; let j = -1, v = 9; if (this.side(a.k, h)) for (let m = off[a.i]; m < off[a.i + 1]; m++) if (this.ctl[nb[m]] === h && this.prog[nb[m]] < v) { v = this.prog[nb[m]]; j = nb[m]; } // it steps aside, so both can be seen
     if (j >= 0) { b.o = { k: 'go', i: j }; b.path = [j]; } return b.id; },
   quick(id, ask) { // the fast part of an army goes ahead: its tanks, up to as much strength in aircraft, and as many soldiers as ride along without slowing it. ask: only tells how much faster it would be, 0 when that makes no sense
-    const a = this.army(id); if (!a || a.gone || a.f || a.mil || a.s >= 0 || a.trip || a.o.k === 'flee' || !(a.u[TANK] > 0)) return 0; const c = this.c[a.k], m = GOVS[c.gov].mil, p = n => a.u[n] * Q(a.q[n]) * m * (T[n].atk[0] + T[n].def[0]) / 2, tank = p(TANK), wing = Math.min(.5, tank / Math.max(1e-9, p(AIR))), fast = tank + p(AIR) * wing;
+    const a = this.army(id); if (!a || a.gone || a.f || a.mil || a.s >= 0 || a.trip || a.o.k === 'flee' || !(a.u[TANK] > 0)) return 0; const c = this.c[a.k], p = n => a.u[n] * Q(a.q[n]) * this.edge1(c, n) * (T[n].atk[0] + T[n].def[0]) / 2, tank = p(TANK), wing = Math.min(.5, tank / Math.max(1e-9, p(AIR))), fast = tank + p(AIR) * wing;
     const road = Math.min(90, RUN[TANK] + 4 * (a.q[TANK] - 3)), lift = 9 * (c.lv[LOG] - 3); if (tank < 1 || a.P - fast < 1 || road < a.road + 8) return 0; return ask ? (road + lift) / (a.road + lift) - 1 : this.split(id, [Math.min(.5, .12 * fast / Math.max(1e-9, p(0))), 1, 0, wing, 0, 0, 0]); },
   merge(ids) { // the first army takes in the others. Those further away walk to it
     const l = ids.map(id => this.army(id)).filter(a => a && !a.gone), a = l.shift(); if (!a || !l.length) return 'Choose at least two armies.'; let n = 0, why = 'They are too far apart.';
@@ -184,8 +185,8 @@ Object.assign(Game.prototype, {
     this.count(); return n ? '' : why; },
   absorb(a, b) { const w = b.P / Math.max(1e-9, a.P + b.P); for (let n = 0; n < NT; n++) if (b.u[n]) this.pool(a, n, b.u[n], b.q[n]); a.org += (b.org - a.org) * w; a.sup += (b.sup - a.sup) * w; a.dig *= 1 - w; b.gone = true; b.u = b.u.map(() => 0); if (a.mil && !b.mil) { a.mil = 0; a.n = b.n; } this.arm(a); },
   crossing(a, p) { // ticks an army needs for a way: marching, and waiting while the front moves through enemy land
-    const { K, land, nb, off } = this.map, { ctl, war, pop } = this, L = this.hops(), v = Math.max(5, this.pace(a)); let t = 0, i = a.i;
-    for (const j of p) { let e = off[i]; while (e < off[i + 1] && nb[e] !== j) e++; t += (e < off[i + 1] ? L[e] : 90) * MOVE[land[j]] / v; if (war[a.k * K + ctl[j]]) t += 7 * SLOW[land[j]] * (1 + .1 * Math.min(12, pop[j])); i = j; } return t; },
+    const { K, land, nb, off } = this.map, { ctl, war, pop } = this, L = this.hops(), v = Math.max(5, this.pace(a)); let t = 0, i = a.i; const up = this.wise(a.k, 'alpine'), M = up ? MOVE2 : MOVE, B = up ? SLOW2 : SLOW;
+    for (const j of p) { let e = off[i]; while (e < off[i + 1] && nb[e] !== j) e++; t += (e < off[i + 1] ? L[e] : 90) * M[land[j]] / v; if (war[a.k * K + ctl[j]]) t += 7 * B[land[j]] * (1 + .1 * Math.min(12, pop[j])); i = j; } return t; },
   eta(a) { return some(a.path) ? Math.max(1, Math.ceil(this.crossing(a, a.path))) : 0; }, // ticks until it arrives
   route(id, to = {}) { // what a move would look like, without changing anything: { ok, why, pts, days, sea, foe }
     const a = typeof id === 'object' ? id : this.army(id), { X, Y, W, H, cell } = this.map, no = (why, foe = -1, sea = false) => ({ ok: false, why, pts: [], days: 0, sea, foe });
@@ -230,7 +231,7 @@ Object.assign(Game.prototype, {
     for (const a of this.armies) { a.px = a.x; a.py = a.y; a.hit = 0; a.foes = null; if (a.gone) continue; if ((t + a.id) % 8 === 0) this.arm(a); if (a.f || a.s >= 0) continue; if (this.c[a.k].enemies.length || some(a.path)) { live.push(a); continue; }
       a.org = Math.min(1, a.org + .03); a.sup = Math.min(1, a.sup + .04); a.dig = Math.min(1, a.dig + .02); if (a.o.k !== 'hold' && a.o.k !== 'police') a.o = { k: 'hold' }; }
     this.wane(); for (const a of live) this.march(a); this.fight(live); let n = 0; for (const a of live) if (!a.gone && a.s < 0) live[n++] = a; live.length = n; this.press(live); this.audit('fight'); this.rest(live); this.audit('food'); },
-  pace(a) { return (a.road + 9 * (this.c[a.k].lv[LOG] - 3)) * (.55 + .45 * a.org) * (.5 + .5 * a.sup) * (a.o.k === 'flee' ? 1.35 : 1) * (this.chill ? 1 - .35 * this.chill(a.i) : 1); }, // km in one tick on good roads
+  pace(a) { const c = this.c[a.k], k = a.k, i = a.i; return (a.road + 9 * (c.lv[LOG] - 3)) * (.55 + .45 * a.org) * (.5 + .5 * a.sup) * (a.o.k === 'flee' ? 1.35 : 1) * (this.chill && !this.wise(k, 'winter') ? 1 - .35 * this.chill(i) : 1) * (c.lack ? 1 - .35 * c.lack[0] : 1) * (this.own[i] === k && this.ctl[i] === k && this.wise(k, 'rail') ? 1.5 : 1); }, // km in one tick on good roads
   march(a) {
     const { K, land, nb, off, X, Y, W, bank } = this.map, { ctl, war, ally, prog, alt, t } = this, k = a.k, o = k * K, ours = h => h === k || ally[o + h] > 0, L = this.hops(), run = a.o.k === 'flee';
     if (!ours(ctl[a.i]) && war[o + ctl[a.i]] && !(some(a.path) && ours(ctl[a.path[0]]))) { // the front has passed over it: step back, unless it is surrounded
@@ -246,7 +247,7 @@ Object.assign(Game.prototype, {
     else if (a.o.k === 'go' && !a.redo && some(a.path) && a.path.length > 2 && (t + a.id) % 14 === 0) { const p = this.way(k, a.i, a.o.i); if (p) a.path = p; } // the front moves, so look for a better way now and then
     else if (a.o.k === 'join' && (t + a.id) % 6 === 0) { const b = this.army(a.o.id), p = b && !b.gone && b.s < 0 ? this.way(k, a.i, b.i) : null; if (p) a.path = p; else { a.o = { k: 'hold' }; a.path = null; } }
     if (!some(a.path)) { a.go = 0; a.dig = Math.min(1, a.dig + .03); if (!a.redo) this.reached(a); return; }
-    let v = this.pace(a) * (a.foes && !run ? .6 : 1); a.dig = 0;
+    let v = this.pace(a) * (a.foes && !run ? .6 : 1); a.dig = 0; const M = this.wise(k, 'alpine') ? MOVE2 : MOVE;
     while (v > .01 && a.path.length) { const j = a.path[0], h = ctl[j], open = ours(h) || this.c[h].fallen, foe = !open && war[o + h] > 0; if (run && !open) { a.path = null; break; }
       if (!open && !foe && !a.pass) { const g = a.o.k === 'join' ? this.army(a.o.id)?.i : a.o.i, p = g >= 0 ? this.way(k, a.i, g) : null; if (p && p.length && p[0] !== j) { a.path = p; continue; }
         a.path = null; a.o = { k: 'hold' }; if (k === this.me) this.say(`Your ${a.n} stops. The way through ${this.c[h].name} is closed.`, '', k, a.i); break; }
@@ -254,7 +255,7 @@ Object.assign(Game.prototype, {
       const dx = this.bend(X[j] - X[a.i]), dy = Y[j] - Y[a.i], km = L[e] / Math.max(1, Math.hypot(dx, dy)), theirs = open && !run && alt[j] !== NONE && !ours(alt[j]) ? Math.min(.5, prog[j]) : 0; let tx = X[j], ty = Y[j]; // km: per map pixel here
       if (foe) { const f = .25 + (alt[j] !== NONE && ours(alt[j]) ? .7 * Math.min(.5, prog[j]) : 0); tx = X[a.i] + dx * f; ty = Y[a.i] + dy * f; a.go = f; } // stands at the edge of enemy land and follows the front
       else { a.since = t; if (a.path.length > 1) { const n = a.path[1]; tx += (this.bend(X[n] - X[j]) - dx) * .18; ty += (Y[n] - Y[j] - dy) * .18; } } // cuts corners a little
-      const ex = this.bend(tx - a.x), ey = ty - a.y, d = Math.hypot(ex, ey) * km * MOVE[land[j]] / (1 - 1.5 * theirs); if (d > v) { a.x += ex * v / d; a.y += ey * v / d; if (!foe) a.go = clamp(1 - Math.hypot(ex, ey) * (1 - v / d) * km / L[e], 0, .99); break; }
+      const ex = this.bend(tx - a.x), ey = ty - a.y, d = Math.hypot(ex, ey) * km * M[land[j]] / (1 - 1.5 * theirs); if (d > v) { a.x += ex * v / d; a.y += ey * v / d; if (!foe) a.go = clamp(1 - Math.hypot(ex, ey) * (1 - v / d) * km / L[e], 0, .99); break; }
       a.x = tx; a.y = ty; v -= d + (bank && bank[e] && !foe ? 12 : 0); if (foe) break; a.i = j; a.go = 0; a.path.shift(); if (a.pass && ours(ctl[j])) a.pass = false; }
     a.x = (a.x + W) % W; if (!some(a.path) && !a.redo) this.reached(a); },
   reached(a) { // at the end of its way
@@ -274,8 +275,8 @@ Object.assign(Game.prototype, {
       const w = 1.2 - .7 * z.d[m] / top; any = true; if (!a.foes) { a.foes = []; a.fw = []; } if (!b.foes) { b.foes = []; b.fw = []; } a.foes.push(b); a.fw.push(w); b.foes.push(a); b.fw.push(w); } } }
     if (!any) return; for (const a of live) if (a.foes) a.att = a.o.k !== 'flee' && this.bold(a);
     for (const a of live) if (a.foes) { let s = 1e-9; for (let n = 0; n < a.foes.length; n++) s += a.foes[n].P * a.fw[n]; // it spreads its fire over all enemies in reach
-      for (let n = 0; n < a.foes.length; n++) { const b = a.foes[n], w = a.fw[n], z = this.ground(a.att ? b.i : a.i), cover = b.guard / (b.guard + a.air + .001), full = a.att ? a.A[z] : a.D[z], hit = Math.max(0, full - a.W[z] * (a.att ? .8 : .55) * cover) * a.e * (a.o.k === 'flee' ? .3 : 1) * (a.att ? cold(b.i) : 1); // air defence stops aircraft
-        let wall = 1; if (!b.att) { if (this.side(b.k, ctl[b.i])) wall = DEF[land[b.i]] * fort[b.i] * (1 + .35 * b.dig) * (own[b.i] === b.k ? 1.25 : 1); if (bank && a.att && some(a.path)) for (let j = off[a.i]; j < off[a.i + 1]; j++) if (nb[j] === a.path[0] && bank[j]) wall *= 1.25; }
+      for (let n = 0; n < a.foes.length; n++) { const b = a.foes[n], w = a.fw[n], z = this.ground(a.att ? b.i : a.i), G = b.guard * (this.wise(a.k, 'stealth') ? .5 : 1) * (own[b.i] === b.k && this.wise(b.k, 'radar') ? 1.5 : 1), cover = G / (G + a.air + .001), full = a.att ? a.A[z] : a.D[z], hit = Math.max(0, full - a.W[z] * (a.att ? .8 : .55) * cover) * a.e * (a.o.k === 'flee' ? .3 : 1) * (a.att ? this.wise(a.k, 'winter') ? 1 : cold(b.i) : own[a.i] === a.k && this.wise(a.k, 'wall') ? 1.25 : 1); // air defence stops aircraft
+        let wall = 1; if (!b.att) { if (this.side(b.k, ctl[b.i])) wall = (this.wise(a.k, 'alpine') ? DEF2 : DEF)[land[b.i]] * (this.wise(a.k, 'sapper') ? .5 + fort[b.i] / 2 : fort[b.i]) * (this.wise(a.k, 'swarm') ? 1 : 1 + .35 * b.dig) * (own[b.i] === b.k ? 1.25 : 1); if (bank && a.att && some(a.path) && !this.wise(a.k, 'bridge')) for (let j = off[a.i]; j < off[a.i + 1]; j++) if (nb[j] === a.path[0] && bank[j]) wall *= 1.25; }
         if (a.att && !z) wall = 1 + (wall - 1) * (1 - .7 * a.ram); // tanks break through in the open
         b.E += hit * b.P * w / s * (a.att || b.att ? w : .25 * w) / wall; a.fly += cover * w; } }
     for (const a of live) if (a.foes) { let sur = 1; if (a.foes.length > 1) { let x = 0, y = 0, s = 1e-9; const c = Math.cos(lat[a.i] * Math.PI / 180); for (const b of a.foes) { const ex = this.bend(b.x - a.x) * c, ey = b.y - a.y, d = Math.hypot(ex, ey) || 1, w = b.P * b.e; x += ex / d * w; y += ey / d * w; s += w; } sur = 1 + .6 * (1 - Math.hypot(x, y) / s); } // attacked from several sides
@@ -311,14 +312,14 @@ Object.assign(Game.prototype, {
     for (let q = 0; q < hot.length; q++) { const j = hot[q], d = ctl[j], e = Xk[j], A0 = Xa[j] + Xb[j] * .6, D0 = Xd[j]; let p = prog[j]; Xk[j] = NONE; Xa[j] = Xb[j] = Xd[j] = 0;
       if (e === IDLE || alt[j] !== NONE && alt[j] !== e && p > 0) { p -= .008 + .05 * p; if (p > .004 && alt[j] !== d) prog[j] = p; else this.calm(j); continue; } // nobody presses here any more, or someone else does: the old stripes fade
       const o = e * K, m0 = off[j], m1 = off[j + 1]; let n = 0, dry = 0, S = 0; for (let m = m0; m < m1; m++) { const w = nb[m], h = ctl[w]; if (h === e || ally[o + h]) { n++; if (!bank || !bank[m]) dry++; } else if (prog[w] > S && (alt[w] === e || ally[o + alt[w]])) S = prog[w]; } if (!n && Xu[j] & 2) n = dry = 1;
-      const f = n && Xu[j] & 4 ? Math.max(.3, n / (m1 - m0)) : n / (m1 - m0), wall = DEF[land[j]] * fort[j] * (n && !dry ? 1.25 : 1), r = A0 * (this.chill ? 1 - .3 * this.chill(j) : 1) / ((D0 + this.locals(j, d, e)) * wall + .001) * (.76 + .6 * Math.min(.8, f)) * (f > .8 ? 2 : 1); // f: how far it is surrounded
-      let g = r / (1 + r), v = V / SLOW[land[j]] / (1 + .1 * Math.min(12, pop[j])); if (n) { if (!(Xu[j] & 1) && f < .8) g = Math.min(g, .45); v *= (.45 + 3 * f * f) * (own[j] === e ? 1.4 : 1) * (dry ? 1 : .75) * (r > 4 ? 1 + clamp((this.t - war[o + d]) / 60 - .8, 0, 1) * Math.min(1.5, .6 * Math.log2(r / 4)) : 1); /* after half a year a hopeless front gives way faster and faster */ } else { g = Math.min(g, S * PASS); v *= 1.7; }
+      if (n && !dry && this.wise(e, 'bridge')) dry = 1; const up = this.wise(e, 'alpine'), f = n && Xu[j] & 4 ? Math.max(.3, n / (m1 - m0)) : n / (m1 - m0), wall = (up ? DEF2 : DEF)[land[j]] * (this.wise(e, 'sapper') ? .5 + fort[j] / 2 : fort[j]) * (n && !dry ? 1.25 : 1), r = A0 * (this.chill && !this.wise(e, 'winter') ? 1 - .3 * this.chill(j) : 1) / ((D0 * (this.wise(e, 'swarm') ? .85 : 1) + this.locals(j, d, e)) * wall + .001) * (.76 + .6 * Math.min(.8, f)) * (f > .8 ? 2 : 1); // f: how far it is surrounded
+      let g = r / (1 + r), v = V / (up ? SLOW2 : SLOW)[land[j]] / (1 + .1 * Math.min(12, pop[j])); if (n) { if (!(Xu[j] & 1) && f < .8) g = Math.min(g, .45); v *= (.45 + 3 * f * f) * (own[j] === e ? 1.4 : 1) * (dry ? 1 : .75) * (r > 4 ? 1 + clamp((this.t - war[o + d]) / 60 - .8, 0, 1) * Math.min(1.5, .6 * Math.log2(r / 4)) : 1); /* after half a year a hopeless front gives way faster and faster */ } else { g = Math.min(g, S * PASS); v *= 1.7; }
       if (g > p) p += (g - p) * Math.min(.3, v); else p = Math.max(g, p - .003 - (p - g) * Math.min(.3, v * 1.5));
       if (p > .5) { this.take(j, e); alt[j] = d; prog[j] = 1 - p; con.add(j); } else if (p > .004) { alt[j] = e; prog[j] = p; con.add(j); } else this.calm(j); } },
   calm(i) { this.prog[i] = 0; this.alt[i] = NONE; this.contest?.delete(i); },
   rest(live) { // supply, readiness and wear. Nobody gets ready again while troops from the sea storm the beach in front of him (raid: the last tick of that)
-    const { ctl, own } = this; for (const a of live) { if (a.gone) continue; const h = ctl[a.i], still = !some(a.path), safe = own[a.i] === h && this.side(a.k, h); a.sup = clamp(a.sup + clamp(this.fed(a) - a.sup, -.033, .045), 0, 1); const top = .5 + .5 * a.sup;
-      if (!a.foes && !(this.t - a.raid < 2)) { if (a.org < top) a.org = Math.min(top, a.org + (.009 + (still ? .011 : 0) + (safe ? .005 : 0)) * (.3 + .7 * a.sup) * (still && (a.o.k === 'rest' || a.o.k === 'flee') ? 1.4 : 1)); else a.org = Math.max(top, a.org - .008); }
+    const { ctl, own } = this; for (const a of live) { if (a.gone) continue; const h = ctl[a.i], still = !some(a.path), safe = own[a.i] === h && this.side(a.k, h); a.sup = clamp(a.sup + clamp(Math.max(this.wise(a.k, 'lift') ? .45 : 0, this.fed(a)) - a.sup, -.033, .045), 0, 1); const top = .5 + .5 * a.sup;
+      if (!a.foes && !(this.t - a.raid < 2)) { if (a.org < top) a.org = Math.min(top, a.org + (.009 + (still ? .011 : 0) + (safe ? .005 : 0)) * (.3 + .7 * a.sup) * (still && (a.o.k === 'rest' || a.o.k === 'flee') ? 1.4 : 1) * (this.wise(a.k, 'relay') ? 2 : 1)); else a.org = Math.max(top, a.org - .008); }
       if (a.sup < .15) { a.org = Math.max(0, a.org - .03); this.hurt(a, .004); if (a.k === this.me && !(this.t - a.thin < 120)) { a.thin = this.t; this.say(`Your ${a.n} gets no supplies and loses soldiers. Bring it back toward your cities.`, 'bad', a.k, a.i); } if (a.org < .05 && !a.foes) this.flee(a); } // starving
       else if (!safe && a.k !== this.me) this.hurt(a, .0004); // the computer's troops also grow fewer just from being far from home, and it buys new ones. The player's do not
       const b = a.o.then ?? -1, on = b >= 0 && this.war[a.k * this.map.K + b] > 0;
