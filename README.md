@@ -5,8 +5,9 @@ A world strategy game on a map of real countries and cities. Lead flag soldiers 
 ## Put it on an iPhone
 
 1. Open https://tlysamuel21.github.io/borderline/ in Safari.
-2. Tap Share, then Add to Home Screen, then Add.
-3. Open it once from the Home Screen while you have internet. From then on it also works without.
+2. Open Safari's menu for this page. In iOS 27 that is the small button at the left end of the address bar, in iOS 26 the three dots at the right end. Older versions have the Share button right in the bar.
+3. Tap Share, then Add to Home Screen, then Add. If Add to Home Screen is missing, tap View More first.
+4. Open it once from the Home Screen while you have internet. From then on it also works without.
 
 New versions arrive by themselves the next time the game is opened with internet. Saved games stay on the phone.
 
